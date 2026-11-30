@@ -1,6 +1,52 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-  "extends": [
-    "config:recommended"
+  "extends": ["config:recommended"],
+  "baseBranchPatterns": [
+    "$default",
+    "beta",
+    "next",
+    "own",
+    "/^release\\//",
+    "/^maintenance\\//",
+    "/^stable\\//",
+    "/^feature\\//"
+  ],
+  "minimumReleaseAge": null,
+  "prCreation": "immediate",
+  "prHourlyLimit": 0,
+  "lockFileMaintenance": {
+    "enabled": true
+  },
+  "packageRules": [
+    {
+      "description": "Group non-major custom-regex updates",
+      "matchManagers": ["custom.regex"],
+      "matchUpdateTypes": ["minor", "patch", "digest", "pin"],
+      "groupName": "custom-regex non-major"
+    },
+    {
+      "description": "Group non-major docker updates",
+      "matchManagers": ["dockerfile", "docker-compose"],
+      "matchUpdateTypes": ["minor", "patch", "digest", "pin"],
+      "groupName": "docker non-major"
+    },
+    {
+      "description": "Group non-major github-actions updates",
+      "matchManagers": ["github-actions"],
+      "matchUpdateTypes": ["minor", "patch", "digest", "pin"],
+      "groupName": "github-actions non-major"
+    }
+  ],
+  "customManagers": [
+    {
+      "customType": "regex",
+      "description": "Upstream sources cloned at pinned tags in the Dockerfile",
+      "managerFilePatterns": ["/(^|/)Dockerfile[^/]*$/"],
+      "matchStrings": [
+        "git clone -b (?<currentValue>[^\\s\"]+) https://github\\.com/(?<depName>[^/\\s]+/[^/\\s]+)\\.git"
+      ],
+      "datasourceTemplate": "github-tags",
+      "versioningTemplate": "semver-coerced"
+    }
   ]
 }

@@ -1,62 +1,146 @@
 version: 2
 updates:
-  - package-ecosystem: "github-actions"
-    directory: "/"
+  - package-ecosystem: docker
+    directory: /
+    target-branch: main
     schedule:
-      interval: "daily" 
-    target-branch: "main"
-  - package-ecosystem: "docker"
-    directory: "/"
+      interval: daily
+    cooldown:
+      default-days: 0
+    open-pull-requests-limit: 10
+    groups:
+      docker-all:
+        patterns:
+          - "*"
+  - package-ecosystem: docker-compose
+    directory: /
+    target-branch: main
     schedule:
-      interval: "daily"
-    target-branch: "main"
-  - package-ecosystem: "docker-compose"
-    directory: "/"
+      interval: daily
+    cooldown:
+      default-days: 0
+    open-pull-requests-limit: 10
+    groups:
+      compose-all:
+        patterns:
+          - "*"
+  - package-ecosystem: github-actions
+    directory: /
+    target-branch: main
     schedule:
-      interval: "daily" 
-    target-branch: "main"
-  - package-ecosystem: "github-actions"
-    directory: "/"
+      interval: daily
+    cooldown:
+      default-days: 0
+    open-pull-requests-limit: 10
+    groups:
+      github-actions-all:
+        patterns:
+          - "*"
+  - package-ecosystem: docker
+    directory: /
+    target-branch: beta
     schedule:
-      interval: "daily" 
-    target-branch: "beta"
-  - package-ecosystem: "docker"
-    directory: "/"
+      interval: daily
+    cooldown:
+      default-days: 0
+    open-pull-requests-limit: 10
+    groups:
+      docker-all:
+        patterns:
+          - "*"
+  - package-ecosystem: docker-compose
+    directory: /
+    target-branch: beta
     schedule:
-      interval: "daily"
-    target-branch: "beta"
-  - package-ecosystem: "docker-compose"
-    directory: "/"
+      interval: daily
+    cooldown:
+      default-days: 0
+    open-pull-requests-limit: 10
+    groups:
+      compose-all:
+        patterns:
+          - "*"
+  - package-ecosystem: github-actions
+    directory: /
+    target-branch: beta
     schedule:
-      interval: "daily"
-    target-branch: "beta"
-  - package-ecosystem: "github-actions"
-    directory: "/"
+      interval: daily
+    cooldown:
+      default-days: 0
+    open-pull-requests-limit: 10
+    groups:
+      github-actions-all:
+        patterns:
+          - "*"
+  - package-ecosystem: docker
+    directory: /
+    target-branch: next
     schedule:
-      interval: "daily" 
-    target-branch: "next"
-  - package-ecosystem: "docker"
-    directory: "/"
+      interval: daily
+    cooldown:
+      default-days: 0
+    open-pull-requests-limit: 10
+    groups:
+      docker-all:
+        patterns:
+          - "*"
+  - package-ecosystem: docker-compose
+    directory: /
+    target-branch: next
     schedule:
-      interval: "daily"
-    target-branch: "next"
-  - package-ecosystem: "docker-compose"
-    directory: "/"
+      interval: daily
+    cooldown:
+      default-days: 0
+    open-pull-requests-limit: 10
+    groups:
+      compose-all:
+        patterns:
+          - "*"
+  - package-ecosystem: github-actions
+    directory: /
+    target-branch: next
     schedule:
-      interval: "daily"
-    target-branch: "next"
-  - package-ecosystem: "github-actions"
-    directory: "/"
+      interval: daily
+    cooldown:
+      default-days: 0
+    open-pull-requests-limit: 10
+    groups:
+      github-actions-all:
+        patterns:
+          - "*"
+  - package-ecosystem: docker
+    directory: /
+    target-branch: own
     schedule:
-      interval: "daily" 
-    target-branch: "own"
-  - package-ecosystem: "docker"
-    directory: "/"
+      interval: daily
+    cooldown:
+      default-days: 0
+    open-pull-requests-limit: 10
+    groups:
+      docker-all:
+        patterns:
+          - "*"
+  - package-ecosystem: docker-compose
+    directory: /
+    target-branch: own
     schedule:
-      interval: "daily"
-    target-branch: "own"
-  - package-ecosystem: "docker-compose"
-    directory: "/"
+      interval: daily
+    cooldown:
+      default-days: 0
+    open-pull-requests-limit: 10
+    groups:
+      compose-all:
+        patterns:
+          - "*"
+  - package-ecosystem: github-actions
+    directory: /
+    target-branch: own
     schedule:
-      interval: "daily"
-    target-branch: "own"
+      interval: daily
+    cooldown:
+      default-days: 0
+    open-pull-requests-limit: 10
+    groups:
+      github-actions-all:
+        patterns:
+          - "*"
