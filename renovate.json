@@ -1,6 +1,9 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
   "extends": ["config:recommended"],
+  "ignorePresets": ["group:monorepos", "group:recommended"],
+  "dependencyDashboard": { "enabled": true },
+  "dependencyDashboardApproval": false,
   "vulnerabilityAlerts": { "enabled": true },
   "osvVulnerabilityAlerts": true,
   "baseBranchPatterns": [
@@ -19,13 +22,6 @@
   "lockFileMaintenance": {
     "enabled": true
   },
-  "packageRules": [
-    {
-      "description": "Major updates open only after a Dependency Dashboard approval",
-      "matchUpdateTypes": ["major"],
-      "dependencyDashboardApproval": true
-    }
-  ],
   "customManagers": [
     {
       "customType": "regex",
