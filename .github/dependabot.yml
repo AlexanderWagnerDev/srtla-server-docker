@@ -1,4 +1,3 @@
-# Version updates are handled by Renovate; Dependabot runs security updates only.
 version: 2
 updates:
   - package-ecosystem: docker
@@ -8,7 +7,7 @@ updates:
       interval: daily
     cooldown:
       default-days: 0
-    open-pull-requests-limit: 0
+    open-pull-requests-limit: 10
     groups:
       docker-all:
         patterns:
@@ -20,7 +19,7 @@ updates:
       interval: daily
     cooldown:
       default-days: 0
-    open-pull-requests-limit: 0
+    open-pull-requests-limit: 10
     groups:
       compose-all:
         patterns:
@@ -32,7 +31,7 @@ updates:
       interval: daily
     cooldown:
       default-days: 0
-    open-pull-requests-limit: 0
+    open-pull-requests-limit: 10
     groups:
       github-actions-all:
         patterns:
@@ -44,7 +43,7 @@ updates:
       interval: daily
     cooldown:
       default-days: 0
-    open-pull-requests-limit: 0
+    open-pull-requests-limit: 10
     groups:
       docker-all:
         patterns:
@@ -56,7 +55,7 @@ updates:
       interval: daily
     cooldown:
       default-days: 0
-    open-pull-requests-limit: 0
+    open-pull-requests-limit: 10
     groups:
       compose-all:
         patterns:
@@ -68,7 +67,7 @@ updates:
       interval: daily
     cooldown:
       default-days: 0
-    open-pull-requests-limit: 0
+    open-pull-requests-limit: 10
     groups:
       github-actions-all:
         patterns:
@@ -80,7 +79,7 @@ updates:
       interval: daily
     cooldown:
       default-days: 0
-    open-pull-requests-limit: 0
+    open-pull-requests-limit: 10
     groups:
       docker-all:
         patterns:
@@ -92,7 +91,7 @@ updates:
       interval: daily
     cooldown:
       default-days: 0
-    open-pull-requests-limit: 0
+    open-pull-requests-limit: 10
     groups:
       compose-all:
         patterns:
@@ -104,7 +103,7 @@ updates:
       interval: daily
     cooldown:
       default-days: 0
-    open-pull-requests-limit: 0
+    open-pull-requests-limit: 10
     groups:
       github-actions-all:
         patterns:
@@ -116,7 +115,7 @@ updates:
       interval: daily
     cooldown:
       default-days: 0
-    open-pull-requests-limit: 0
+    open-pull-requests-limit: 10
     groups:
       docker-all:
         patterns:
@@ -128,7 +127,7 @@ updates:
       interval: daily
     cooldown:
       default-days: 0
-    open-pull-requests-limit: 0
+    open-pull-requests-limit: 10
     groups:
       compose-all:
         patterns:
@@ -140,7 +139,7 @@ updates:
       interval: daily
     cooldown:
       default-days: 0
-    open-pull-requests-limit: 0
+    open-pull-requests-limit: 10
     groups:
       github-actions-all:
         patterns:
