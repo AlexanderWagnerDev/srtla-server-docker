@@ -1,9 +1,8 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
   "extends": ["config:recommended"],
-  "recreateWhen": "never",
-  "vulnerabilityAlerts": { "enabled": false },
-  "osvVulnerabilityAlerts": false,
+  "vulnerabilityAlerts": { "enabled": true },
+  "osvVulnerabilityAlerts": true,
   "baseBranchPatterns": [
     "$default",
     "beta",
