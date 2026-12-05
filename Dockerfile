@@ -5,14 +5,33 @@ WORKDIR /tmp
 RUN apk update && \
     apk upgrade && \
     apk add --no-cache alpine-sdk cmake linux-headers openssl-dev spdlog spdlog-dev sqlite-dev tcl zlib-dev && \
+    git config --global http.version HTTP/1.1 && \
     rm -rf /var/cache/apk/*
 
-RUN git clone -b v0.69.0 https://github.com/yhirose/cpp-httplib.git cpp-httplib && \
+RUN for attempt in 1 2 3; do \
+        rm -rf /tmp/cpp-httplib; \
+        if git clone --depth 1 --branch v0.69.0 https://github.com/yhirose/cpp-httplib.git /tmp/cpp-httplib; then \
+            break; \
+        fi; \
+        if [ "${attempt}" -eq 3 ]; then \
+            exit 1; \
+        fi; \
+        sleep $((attempt * 5)); \
+    done && \
     cp /tmp/cpp-httplib/httplib.h /usr/include/ && \
     rm -rf /tmp/cpp-httplib
 
-RUN git clone -b v1.5.7+openirl.0 https://github.com/OpenIRL/srt.git srt && \
-    cd srt && \
+RUN for attempt in 1 2 3; do \
+        rm -rf /tmp/srt; \
+        if git clone --depth 1 --branch v1.5.7+openirl.0 https://github.com/OpenIRL/srt.git /tmp/srt; then \
+            break; \
+        fi; \
+        if [ "${attempt}" -eq 3 ]; then \
+            exit 1; \
+        fi; \
+        sleep $((attempt * 5)); \
+    done && \
+    cd /tmp/srt && \
     cmake -DCMAKE_POLICY_VERSION_MINIMUM=3.5 \
           -DCMAKE_BUILD_TYPE=Release \
           -DENABLE_SHARED=ON . && \
@@ -21,8 +40,17 @@ RUN git clone -b v1.5.7+openirl.0 https://github.com/OpenIRL/srt.git srt && \
 
 COPY patches/sls-1.5.2-openirl-srt.patch /tmp/sls-openirl-srt.patch
 
-RUN git clone -b 1.5.2 https://github.com/OpenIRL/srt-live-server.git srt-live-server && \
-    cd srt-live-server && \
+RUN for attempt in 1 2 3; do \
+        rm -rf /tmp/srt-live-server; \
+        if git clone --depth 1 --branch 1.5.2 https://github.com/OpenIRL/srt-live-server.git /tmp/srt-live-server; then \
+            break; \
+        fi; \
+        if [ "${attempt}" -eq 3 ]; then \
+            exit 1; \
+        fi; \
+        sleep $((attempt * 5)); \
+    done && \
+    cd /tmp/srt-live-server && \
     git apply --check /tmp/sls-openirl-srt.patch && \
     git apply /tmp/sls-openirl-srt.patch && \
     make -j$(nproc) && \

@@ -39,7 +39,7 @@
         "/(^|/)Dockerfile[^/]*$/"
       ],
       "matchStrings": [
-        "git clone -b (?<currentValue>[^\\s\"]+) https://github\\.com/(?<depName>[^/\\s]+/[^/\\s]+)\\.git"
+        "git clone (?:-b|--depth 1 --branch) (?<currentValue>[^\\s\"]+) https://github\\.com/(?<depName>[^/\\s]+/[^/\\s]+)\\.git"
       ],
       "datasourceTemplate": "github-tags",
       "versioningTemplate": "semver-coerced"
