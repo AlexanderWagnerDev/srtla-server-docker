@@ -31,10 +31,7 @@ RUN for attempt in 1 2 3; do \
         fi; \
         sleep $((attempt * 5)); \
     done && \
-    cmake -S /tmp/srt -B /tmp/srt \
-          -DCMAKE_POLICY_VERSION_MINIMUM=3.5 \
-          -DCMAKE_BUILD_TYPE=Release \
-          -DENABLE_SHARED=ON && \
+    cmake -S /tmp/srt -B /tmp/srt && \
     make -C /tmp/srt -j$(nproc) && \
     make -C /tmp/srt install
 
