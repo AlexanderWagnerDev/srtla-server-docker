@@ -11,7 +11,7 @@ RUN git clone -b v0.69.0 https://github.com/yhirose/cpp-httplib.git cpp-httplib 
     cp /tmp/cpp-httplib/httplib.h /usr/include/ && \
     rm -rf /tmp/cpp-httplib
 
-RUN git clone -b v1.5.7+openirl.4 https://github.com/AlexanderWagnerDev/openirl-srt.git srt && \
+RUN git clone -b v1.5.7+openirl.0 https://github.com/OpenIRL/srt.git srt && \
     cd srt && \
     cmake -DCMAKE_POLICY_VERSION_MINIMUM=3.5 \
           -DCMAKE_BUILD_TYPE=Release \
@@ -19,8 +19,12 @@ RUN git clone -b v1.5.7+openirl.4 https://github.com/AlexanderWagnerDev/openirl-
     make -j$(nproc) && \
     make install
 
+COPY patches/sls-1.5.2-openirl-srt.patch /tmp/sls-openirl-srt.patch
+
 RUN git clone -b 1.5.2 https://github.com/OpenIRL/srt-live-server.git srt-live-server && \
     cd srt-live-server && \
+    git apply --check /tmp/sls-openirl-srt.patch && \
+    git apply /tmp/sls-openirl-srt.patch && \
     make -j$(nproc)
 
 FROM alexanderwagnerdev/alpine:latest
@@ -34,6 +38,10 @@ RUN apk update && \
 COPY --from=sls-builder /tmp/srt-live-server/bin /usr/local/bin
 COPY --from=sls-builder /usr/local/bin/srt-* /usr/local/bin
 COPY --from=sls-builder /usr/local/lib/libsrt* /usr/local/lib
+COPY --from=sls-builder /tmp/srt/LICENSE /usr/local/share/licenses/openirl-srt/LICENSE
+COPY --from=sls-builder /tmp/srt/LICENSE.AGPL /usr/local/share/licenses/openirl-srt/LICENSE.AGPL
+COPY --from=sls-builder /tmp/srt/LICENSING.md /usr/local/share/licenses/openirl-srt/LICENSING.md
+COPY --from=sls-builder /tmp/srt-live-server/LICENSE /usr/local/share/licenses/srt-live-server/LICENSE
 COPY --from=sls-builder /usr/include/httplib.h /usr/include/
 
 COPY --chmod=755 bin/logprefix /bin/logprefix
