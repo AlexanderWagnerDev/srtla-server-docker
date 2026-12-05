@@ -31,12 +31,12 @@ RUN for attempt in 1 2 3; do \
         fi; \
         sleep $((attempt * 5)); \
     done && \
-    cd /tmp/srt && \
-    cmake -DCMAKE_POLICY_VERSION_MINIMUM=3.5 \
+    cmake -S /tmp/srt -B /tmp/srt \
+          -DCMAKE_POLICY_VERSION_MINIMUM=3.5 \
           -DCMAKE_BUILD_TYPE=Release \
-          -DENABLE_SHARED=ON . && \
-    make -j$(nproc) && \
-    make install
+          -DENABLE_SHARED=ON && \
+    make -C /tmp/srt -j$(nproc) && \
+    make -C /tmp/srt install
 
 COPY patches/sls-1.5.2-openirl-srt.patch /tmp/sls-openirl-srt.patch
 
@@ -50,10 +50,9 @@ RUN for attempt in 1 2 3; do \
         fi; \
         sleep $((attempt * 5)); \
     done && \
-    cd /tmp/srt-live-server && \
-    git apply --check /tmp/sls-openirl-srt.patch && \
-    git apply /tmp/sls-openirl-srt.patch && \
-    make -j$(nproc) && \
+    git -C /tmp/srt-live-server apply --check /tmp/sls-openirl-srt.patch && \
+    git -C /tmp/srt-live-server apply /tmp/sls-openirl-srt.patch && \
+    make -C /tmp/srt-live-server -j$(nproc) && \
     mkdir -p /tmp/image-licenses/openirl-srt /tmp/image-licenses/srt-live-server && \
     cp /tmp/srt/LICENSE /tmp/srt/LICENSE.AGPL /tmp/srt/LICENSING.md /tmp/image-licenses/openirl-srt/ && \
     cp /tmp/srt-live-server/LICENSE /tmp/image-licenses/srt-live-server/LICENSE
