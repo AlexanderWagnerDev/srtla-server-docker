@@ -10,7 +10,7 @@ RUN apk update && \
 
 RUN for attempt in 1 2 3; do \
         rm -rf /tmp/cpp-httplib; \
-        if git clone --depth 1 --branch v0.69.0 https://github.com/yhirose/cpp-httplib.git /tmp/cpp-httplib; then \
+        if git clone --depth 1 --branch v0.70.0 https://github.com/yhirose/cpp-httplib.git /tmp/cpp-httplib; then \
             break; \
         fi; \
         if [ "${attempt}" -eq 3 ]; then \
