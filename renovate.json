@@ -1,10 +1,19 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-  "extends": ["config:recommended"],
-  "ignorePresets": ["group:monorepos", "group:recommended"],
-  "dependencyDashboard": { "enabled": true },
+  "extends": [
+    "config:recommended"
+  ],
+  "ignorePresets": [
+    "group:monorepos",
+    "group:recommended"
+  ],
+  "dependencyDashboard": {
+    "enabled": true
+  },
   "dependencyDashboardApproval": false,
-  "vulnerabilityAlerts": { "enabled": true },
+  "vulnerabilityAlerts": {
+    "enabled": true
+  },
   "osvVulnerabilityAlerts": true,
   "baseBranchPatterns": [
     "$default",
@@ -26,12 +35,26 @@
     {
       "customType": "regex",
       "description": "Upstream sources cloned at pinned tags in the Dockerfile",
-      "managerFilePatterns": ["/(^|/)Dockerfile[^/]*$/"],
+      "managerFilePatterns": [
+        "/(^|/)Dockerfile[^/]*$/"
+      ],
       "matchStrings": [
         "git clone -b (?<currentValue>[^\\s\"]+) https://github\\.com/(?<depName>[^/\\s]+/[^/\\s]+)\\.git"
       ],
       "datasourceTemplate": "github-tags",
       "versioningTemplate": "semver-coerced"
+    }
+  ],
+  "packageRules": [
+    {
+      "description": "Track OpenIRL SRT revisions rather than plain SRT tags",
+      "matchDatasources": [
+        "github-tags"
+      ],
+      "matchPackageNames": [
+        "OpenIRL/srt"
+      ],
+      "versioning": "regex:^v?(?<major>\\d+)\\.(?<minor>\\d+)\\.(?<patch>\\d+)\\+openirl\\.(?<build>\\d+)$"
     }
   ]
 }

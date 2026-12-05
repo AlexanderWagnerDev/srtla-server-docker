@@ -1,0 +1,84 @@
+diff --git a/slscore/SLSSrt.cpp b/slscore/SLSSrt.cpp
+--- a/slscore/SLSSrt.cpp
++++ b/slscore/SLSSrt.cpp
+@@ -205,13 +205,13 @@
+             sls_log(SLS_LOG_WARNING, "[%p]CSLSSrt::libsrt_setup, setsockopt(SRTO_REUSEADDR) failed.", this);
+     }
+ 
+-    if (srtla_patches) {
+-        int srtla_enable = 1;
+-        if (srt_setsockopt(fd, SOL_SOCKET, SRTO_SRTLAPATCHES, &srtla_enable, sizeof(srtla_enable)))
+-            sls_log(SLS_LOG_WARNING, "[%p]CSLSSrt::libsrt_setup, setsockopt(SRTO_SRTLAPATCHES) failed.", this);
+-        else
+-            sls_log(SLS_LOG_INFO, "[%p]CSLSSrt::libsrt_setup, SRTLA patches enabled on port %d.", this, port);
+-    }
++    if (srtla_patches) {
++        bool srtla_enable = true;
++        if (srt_setsockopt(fd, SOL_SOCKET, SRTO_SRTLA, &srtla_enable, sizeof(srtla_enable)))
++            sls_log(SLS_LOG_WARNING, "[%p]CSLSSrt::libsrt_setup, setsockopt(SRTO_SRTLA) failed.", this);
++        else
++            sls_log(SLS_LOG_INFO, "[%p]CSLSSrt::libsrt_setup, SRTLA patches enabled on port %d.", this, port);
++    }
+ 
+     ret = srt_bind(fd, ai->ai_addr, ai->ai_addrlen);
+     if (ret) {
+diff --git a/slscore/SLSManager.cpp b/slscore/SLSManager.cpp
+--- a/slscore/SLSManager.cpp
++++ b/slscore/SLSManager.cpp
+@@ -311,28 +311,34 @@
+     return ret;
+ }
+ 
+-static void append_srtla_peers(json &ret, CSLSRole *role) {
+-    SRT_SRTLA_STATS srtla_stats;
+-    if (role->get_srtla_statistics(&srtla_stats) == SLS_OK && srtla_stats.valid) {
+-        ret["bitrate"] = srtla_stats.totalBitrate;
+-        uint32_t total_throughput = 0;
+-        json peers = json::array();
+-        for (int i = 0; i < srtla_stats.numPeers; i++) {
+-            char id_hex[9];
+-            snprintf(id_hex, sizeof(id_hex), "%08x", srtla_stats.peers[i].connectionId);
+-            json peer = json::object();
+-            peer["connection_id"]  = std::string(id_hex);
+-            peer["bitrate"] = srtla_stats.peers[i].bitrate;
+-            peer["throughput"] = srtla_stats.peers[i].throughput;
+-            peer["jitter"] = srtla_stats.peers[i].jitter / 1000.0;  // us -> ms
+-            peer["uptime"] = srtla_stats.peers[i].uptime;
+-            peers.push_back(peer);
+-            total_throughput += srtla_stats.peers[i].throughput;
+-        }
+-        ret["throughput"] = total_throughput;
+-        ret["peers"] = peers;
+-    }
+-}
++static void append_srtla_peers(json &ret, CSLSRole *role) {
++    SRT_SRTLA_STATS srtla_stats;
++    if (role->get_srtla_statistics(&srtla_stats) == SLS_OK && srtla_stats.valid) {
++        uint64_t total_bitrate = 0;
++        uint64_t total_throughput = 0;
++        json peers = json::array();
++        for (int i = 0; i < srtla_stats.numPeers && i < SRT_SRTLA_MAX_PEERS; i++) {
++            const SRT_SRTLA_PEER_STATS &link = srtla_stats.peers[i];
++            const uint64_t uptime_ms = srtla_stats.nowMs > link.establishedMs
++                ? srtla_stats.nowMs - link.establishedMs : 0;
++            const uint64_t uptime_s = uptime_ms / 1000;
++            char id_hex[9];
++            snprintf(id_hex, sizeof(id_hex), "%08x", link.connectionId);
++            json peer = json::object();
++            peer["connection_id"]  = std::string(id_hex);
++            peer["bitrate"] = link.kbpsRecvUnique;
++            peer["throughput"] = link.kbpsRecvRate;
++            peer["jitter"] = link.usJitter / 1000.0;  // us -> ms
++            peer["uptime"] = uint32_t(uptime_s > 0xffffffffu ? 0xffffffffu : uptime_s);
++            peers.push_back(peer);
++            total_bitrate += link.kbpsRecvUnique;
++            total_throughput += link.kbpsRecvRate;
++        }
++        ret["bitrate"] = total_bitrate;
++        ret["throughput"] = total_throughput;
++        ret["peers"] = peers;
++    }
++}
+ 
+ // Deprecated: legacy stats format, scheduled for removal in a future release.
+ json CSLSManager::create_legacy_json_stats_for_publisher(CSLSRole *role, int clear) {
