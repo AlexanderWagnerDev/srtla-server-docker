@@ -25,7 +25,10 @@ RUN git clone -b 1.5.2 https://github.com/OpenIRL/srt-live-server.git srt-live-s
     cd srt-live-server && \
     git apply --check /tmp/sls-openirl-srt.patch && \
     git apply /tmp/sls-openirl-srt.patch && \
-    make -j$(nproc)
+    make -j$(nproc) && \
+    mkdir -p /tmp/image-licenses/openirl-srt /tmp/image-licenses/srt-live-server && \
+    cp /tmp/srt/LICENSE /tmp/srt/LICENSE.AGPL /tmp/srt/LICENSING.md /tmp/image-licenses/openirl-srt/ && \
+    cp /tmp/srt-live-server/LICENSE /tmp/image-licenses/srt-live-server/LICENSE
 
 FROM alexanderwagnerdev/alpine:latest
 
@@ -38,10 +41,7 @@ RUN apk update && \
 COPY --from=sls-builder /tmp/srt-live-server/bin /usr/local/bin
 COPY --from=sls-builder /usr/local/bin/srt-* /usr/local/bin
 COPY --from=sls-builder /usr/local/lib/libsrt* /usr/local/lib
-COPY --from=sls-builder /tmp/srt/LICENSE /usr/local/share/licenses/openirl-srt/LICENSE
-COPY --from=sls-builder /tmp/srt/LICENSE.AGPL /usr/local/share/licenses/openirl-srt/LICENSE.AGPL
-COPY --from=sls-builder /tmp/srt/LICENSING.md /usr/local/share/licenses/openirl-srt/LICENSING.md
-COPY --from=sls-builder /tmp/srt-live-server/LICENSE /usr/local/share/licenses/srt-live-server/LICENSE
+COPY --from=sls-builder /tmp/image-licenses/ /usr/local/share/licenses/
 COPY --from=sls-builder /usr/include/httplib.h /usr/include/
 
 COPY --chmod=755 bin/logprefix /bin/logprefix
