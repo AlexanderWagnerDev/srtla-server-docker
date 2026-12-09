@@ -3,7 +3,7 @@
 [![Docker Hub](https://img.shields.io/docker/pulls/alexanderwagnerdev/srtla-server?style=flat-square)](https://hub.docker.com/r/alexanderwagnerdev/srtla-server)
 [![GitHub](https://img.shields.io/github/license/AlexanderWagnerDev/srtla-server-docker?style=flat-square)](https://github.com/AlexanderWagnerDev/srtla-server-docker)
 
-A Docker container for running an SRTLA server with SRT-Live-Server for low-latency streaming.
+A Docker container for running [sls-srtla](https://github.com/AlexanderWagnerDev/sls-srtla): an SRT Live Server with integrated SRTLA link aggregation in a single binary, for low-latency streaming.
 
 ---
 
@@ -25,10 +25,23 @@ A Docker container for running an SRTLA server with SRT-Live-Server for low-late
 
 ### Statistics
 
-- **Modern Stats:** `http://ip:8080/stats/{playkey}`
-- **Legacy Stats:** `http://ip:8080/stats/{playkey}?legacy=1`
+- **Stats:** `http://ip:8080/stats?key={statskey}`
+- **Health / Metrics:** `http://ip:8080/healthz`, `http://ip:8080/metrics`
+- **API:** `http://ip:8080/api/v1` (OpenAPI: `/api/v1/openapi.json`)
 
-> **Note:** `{livekey}` and `{playkey}` must be configured with [slspanel](https://github.com/AlexanderWagnerDev/slspanel-docker)
+> **Note:** `{livekey}`, `{playkey}` and `{statskey}` are managed with [slspanel](https://github.com/AlexanderWagnerDev/slspanel-docker) or the `/api/v1/streams` API. The stats key is a separate per-stream key, not the player key.
+
+### Admin API key
+
+Set `SLS_ADMIN_KEY` (at least 24 characters) to choose the admin API key that is created on the first start. Without it, a key is generated and printed to the container log once. An imported SLS database keeps its existing API keys.
+
+### Migrating from the SLS image
+
+Mount the existing data directory at `/var/lib/sls`. On the first start the SLS `streams.db` is backed up (`streams.db.bak-<timestamp>`) and imported once; player keys and API keys keep working, publisher ids that are not valid tokens get a new `live_…` key. See the [migration guide](https://github.com/AlexanderWagnerDev/sls-srtla/blob/main/docs/MIGRATION.md).
+
+### Configuration
+
+The default configuration is `/etc/sls-srtla/config.toml` (see [`conf/config.toml`](conf/config.toml)). Mount your own file there, or point `SLS_CONFIG` at it. Log level: `RUST_LOG` (default `info`).
 
 ## 🔌 Port Configuration
 
@@ -43,8 +56,8 @@ A Docker container for running an SRTLA server with SRT-Live-Server for low-late
 
 This project is based on the following open-source components:
 
-- **SRT (with native SRTLA):** [OpenIRL/srt](https://github.com/OpenIRL/srt)
-- **SRT-Live-Server:** [OpenIRL/srt-live-server](https://github.com/OpenIRL/srt-live-server)
+- **sls-srtla (SRT Live Server with integrated SRTLA):** [AlexanderWagnerDev/sls-srtla](https://github.com/AlexanderWagnerDev/sls-srtla)
+- **SRT:** [Haivision/srt](https://github.com/Haivision/srt) (vendored in sls-srtla, unmodified)
 
 ## 🔗 Links
 
@@ -54,13 +67,13 @@ This project is based on the following open-source components:
 
 ## 📄 License
 
-See LICENSE file for details.
+See LICENSE file for details. Licenses of the bundled components are in `/usr/local/share/licenses/` inside the image.
 
 ---
 
 # 🎥 SRTLA Docker Server (Deutsch)
 
-Ein Docker-Container für einen SRTLA-Server mit SRT-Live-Server für Streaming mit niedriger Latenz.
+Ein Docker-Container für [sls-srtla](https://github.com/AlexanderWagnerDev/sls-srtla): ein SRT Live Server mit integrierter SRTLA-Link-Aggregation in einem einzigen Binary, für Streaming mit niedriger Latenz.
 
 ---
 
@@ -82,10 +95,23 @@ Ein Docker-Container für einen SRTLA-Server mit SRT-Live-Server für Streaming 
 
 ### Statistiken
 
-- **Moderne Stats:** `http://ip:8080/stats/{playkey}`
-- **Legacy Stats:** `http://ip:8080/stats/{playkey}?legacy=1`
+- **Stats:** `http://ip:8080/stats?key={statskey}`
+- **Health / Metriken:** `http://ip:8080/healthz`, `http://ip:8080/metrics`
+- **API:** `http://ip:8080/api/v1` (OpenAPI: `/api/v1/openapi.json`)
 
-> **Hinweis:** `{livekey}` und `{playkey}` müssen mit [slspanel](https://github.com/AlexanderWagnerDev/slspanel-docker) konfiguriert werden
+> **Hinweis:** `{livekey}`, `{playkey}` und `{statskey}` werden mit [slspanel](https://github.com/AlexanderWagnerDev/slspanel-docker) oder der `/api/v1/streams`-API verwaltet. Der Stats-Key ist ein eigener Key pro Stream, nicht der Player-Key.
+
+### Admin-API-Key
+
+Mit `SLS_ADMIN_KEY` (mindestens 24 Zeichen) legst du den Admin-API-Key fest, der beim ersten Start angelegt wird. Ohne die Variable wird ein Key erzeugt und einmalig ins Container-Log geschrieben. Eine importierte SLS-Datenbank behält ihre bestehenden API-Keys.
+
+### Migration vom SLS-Image
+
+Das bestehende Datenverzeichnis unter `/var/lib/sls` einhängen. Beim ersten Start wird die SLS-`streams.db` gesichert (`streams.db.bak-<timestamp>`) und einmalig importiert; Player-Keys und API-Keys funktionieren weiter, Publisher-IDs, die keine gültigen Tokens sind, bekommen einen neuen `live_…`-Key. Siehe [Migrationsanleitung](https://github.com/AlexanderWagnerDev/sls-srtla/blob/main/docs/MIGRATION.md).
+
+### Konfiguration
+
+Die Standardkonfiguration ist `/etc/sls-srtla/config.toml` (siehe [`conf/config.toml`](conf/config.toml)). Eigene Datei dort einhängen oder `SLS_CONFIG` darauf zeigen lassen. Log-Level: `RUST_LOG` (Standard `info`).
 
 ## 🔌 Port-Konfiguration
 
@@ -100,8 +126,8 @@ Ein Docker-Container für einen SRTLA-Server mit SRT-Live-Server für Streaming 
 
 Dieses Projekt basiert auf folgenden Open-Source-Komponenten:
 
-- **SRT (mit nativem SRTLA):** [OpenIRL/srt](https://github.com/OpenIRL/srt)
-- **SRT-Live-Server:** [OpenIRL/srt-live-server](https://github.com/OpenIRL/srt-live-server)
+- **sls-srtla (SRT Live Server mit integriertem SRTLA):** [AlexanderWagnerDev/sls-srtla](https://github.com/AlexanderWagnerDev/sls-srtla)
+- **SRT:** [Haivision/srt](https://github.com/Haivision/srt) (in sls-srtla enthalten, unverändert)
 
 ## 🔗 Links
 
@@ -111,4 +137,4 @@ Dieses Projekt basiert auf folgenden Open-Source-Komponenten:
 
 ## 📄 Lizenz
 
-Details siehe LICENSE-Datei.
+Details siehe LICENSE-Datei. Die Lizenzen der enthaltenen Komponenten liegen im Image unter `/usr/local/share/licenses/`.
