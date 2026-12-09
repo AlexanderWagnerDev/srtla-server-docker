@@ -1,82 +1,71 @@
 FROM alexanderwagnerdev/alpine:builder AS sls-builder
 
+# sls-srtla: SRT Live Server with integrated SRTLA, one Rust binary built on
+# unmodified Haivision libsrt (vendored in the source tree).
+ARG SLS_SRTLA_REPO=https://github.com/AlexanderWagnerDev/sls-srtla.git
+# sls-srtla uses SHA-256 object ids; pin a full commit id from its main branch.
+ARG SLS_SRTLA_REF=6c5ad79a2bcd89bfb67371da0df76c3b3a37e7cc77f3b9945b4f25c6328bf452
+
 WORKDIR /tmp
 
 RUN apk update && \
     apk upgrade && \
-    apk add --no-cache alpine-sdk cmake linux-headers openssl-dev spdlog spdlog-dev sqlite-dev tcl zlib-dev && \
+    apk add --no-cache build-base cargo cmake git linux-headers openssl-dev rust && \
     git config --global http.version HTTP/1.1 && \
     rm -rf /var/cache/apk/*
 
 RUN for attempt in 1 2 3; do \
-        rm -rf /tmp/cpp-httplib; \
-        if git clone --depth 1 --branch v0.70.0 https://github.com/yhirose/cpp-httplib.git /tmp/cpp-httplib; then \
+        rm -rf /tmp/sls-srtla; \
+        if git init -q --object-format=sha256 /tmp/sls-srtla && \
+           git -C /tmp/sls-srtla fetch -q --depth 1 "${SLS_SRTLA_REPO}" "${SLS_SRTLA_REF}" && \
+           git -C /tmp/sls-srtla checkout -q FETCH_HEAD; then \
             break; \
         fi; \
         if [ "${attempt}" -eq 3 ]; then \
             exit 1; \
         fi; \
         sleep $((attempt * 5)); \
-    done && \
-    cp /tmp/cpp-httplib/httplib.h /usr/include/ && \
-    rm -rf /tmp/cpp-httplib
+    done
 
-RUN for attempt in 1 2 3; do \
-        rm -rf /tmp/srt; \
-        if git clone --depth 1 --branch v1.5.7+openirl.0 https://github.com/OpenIRL/srt.git /tmp/srt; then \
-            break; \
-        fi; \
-        if [ "${attempt}" -eq 3 ]; then \
-            exit 1; \
-        fi; \
-        sleep $((attempt * 5)); \
-    done && \
-    cmake -S /tmp/srt -B /tmp/srt && \
-    make -C /tmp/srt -j$(nproc) && \
-    make -C /tmp/srt install
-
-COPY patches/sls-1.5.2-openirl-srt.patch /tmp/sls-openirl-srt.patch
-
-RUN for attempt in 1 2 3; do \
-        rm -rf /tmp/srt-live-server; \
-        if git clone --depth 1 --branch 1.5.2 https://github.com/OpenIRL/srt-live-server.git /tmp/srt-live-server; then \
-            break; \
-        fi; \
-        if [ "${attempt}" -eq 3 ]; then \
-            exit 1; \
-        fi; \
-        sleep $((attempt * 5)); \
-    done && \
-    git -C /tmp/srt-live-server apply --check /tmp/sls-openirl-srt.patch && \
-    git -C /tmp/srt-live-server apply /tmp/sls-openirl-srt.patch && \
-    make -C /tmp/srt-live-server -j$(nproc) && \
-    mkdir -p /tmp/image-licenses/openirl-srt /tmp/image-licenses/srt-live-server && \
-    cp /tmp/srt/LICENSE /tmp/srt/LICENSE.AGPL /tmp/srt/LICENSING.md /tmp/image-licenses/openirl-srt/ && \
-    cp /tmp/srt-live-server/LICENSE /tmp/image-licenses/srt-live-server/LICENSE
+RUN cd /tmp/sls-srtla && \
+    cargo build --release --locked --bin sls-srtla && \
+    install -D -m 755 target/release/sls-srtla /tmp/install/usr/local/bin/sls-srtla && \
+    mkdir -p /tmp/install/usr/local/share/licenses/sls-srtla/libsrt && \
+    cp LICENSE LICENSING.md /tmp/install/usr/local/share/licenses/sls-srtla/ && \
+    cp LICENSES/* /tmp/install/usr/local/share/licenses/sls-srtla/ && \
+    cp third_party/srt/LICENSE /tmp/install/usr/local/share/licenses/sls-srtla/libsrt/LICENSE && \
+    rm -rf /tmp/sls-srtla/target /root/.cargo/registry
 
 FROM alexanderwagnerdev/alpine:latest
 
 RUN apk update && \
     apk upgrade && \
-    apk add --no-cache coreutils libstdc++ openssl perl procps spdlog sqlite supervisor && \
+    apk add --no-cache libgcc libssl3 libcrypto3 libstdc++ su-exec && \
     rm -rf /var/cache/apk/* && \
-    adduser -D -u 3001 -s /bin/sh sls
+    adduser -D -H -u 3001 -s /sbin/nologin sls
 
-COPY --from=sls-builder /tmp/srt-live-server/bin /usr/local/bin
-COPY --from=sls-builder /usr/local/bin/srt-* /usr/local/bin
-COPY --from=sls-builder /usr/local/lib/libsrt* /usr/local/lib
-COPY --from=sls-builder /tmp/image-licenses/ /usr/local/share/licenses/
-COPY --from=sls-builder /usr/include/httplib.h /usr/include/
+COPY --from=sls-builder /tmp/install/ /
 
-COPY --chmod=755 bin/logprefix /bin/logprefix
+COPY --chmod=755 bin/entrypoint.sh /usr/local/bin/entrypoint.sh
+COPY conf/config.toml /etc/sls-srtla/config.toml
 
-COPY conf/sls.conf /etc/sls/
-COPY conf/supervisord.conf /etc/supervisord.conf
+RUN mkdir -p /var/lib/sls && \
+    chown sls:sls /var/lib/sls && \
+    chmod 755 /etc/sls-srtla && \
+    chmod 644 /etc/sls-srtla/config.toml
 
-RUN mkdir -p /etc/sls /var/lib/sls /tmp/sls && \
-    chmod 755 /etc/sls /var/lib/sls /tmp/sls && \
-    chmod 666 /etc/sls/sls.conf
+ENV SLS_CONFIG=/etc/sls-srtla/config.toml \
+    RUST_LOG=info \
+    NO_COLOR=1
+
+VOLUME ["/var/lib/sls"]
 
 EXPOSE 4000/udp 4001/udp 5000/udp 8080/tcp
 
-CMD ["/usr/bin/supervisord", "--nodaemon", "--configuration", "/etc/supervisord.conf"]
+HEALTHCHECK --interval=30s --timeout=5s --start-period=20s --retries=3 \
+    CMD wget -q -O /dev/null http://127.0.0.1:8080/healthz || exit 1
+
+STOPSIGNAL SIGTERM
+
+ENTRYPOINT ["/usr/local/bin/entrypoint.sh"]
+CMD ["sls-srtla"]

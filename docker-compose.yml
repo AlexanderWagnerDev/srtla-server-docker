@@ -8,6 +8,10 @@ services:
       - "5000:5000/udp"
       - "4001:4001/udp"
       - "4000:4000/udp"
+    environment:
+      # Admin API key created on the first start (at least 24 characters).
+      # An imported SLS streams.db keeps its existing API keys instead.
+      - SLS_ADMIN_KEY=change-me-to-a-long-random-api-key
     volumes:
       - ./data:/var/lib/sls
 
@@ -19,7 +23,7 @@ services:
       - LANG=en
       - TZ=UTC
       - SLS_API_URL=http://localhost:8789
-      - SLS_API_KEY=yourapikey
+      - SLS_API_KEY=change-me-to-a-long-random-api-key
       - SRT_PUBLISH_PORT=4000
       - SRT_PLAYER_PORT=4001
       - SRTLA_PUBLISH_PORT=5000
