@@ -27,8 +27,9 @@ RUN for attempt in 1 2 3; do \
         sleep $((attempt * 5)); \
     done
 
-RUN cd /tmp/sls-srtla && \
-    cargo build --release --locked --bin sls-srtla && \
+WORKDIR /tmp/sls-srtla
+
+RUN cargo build --release --locked --bin sls-srtla && \
     install -D -m 755 target/release/sls-srtla /tmp/install/usr/local/bin/sls-srtla && \
     mkdir -p /tmp/install/usr/local/share/licenses/sls-srtla/libsrt && \
     cp LICENSE LICENSING.md /tmp/install/usr/local/share/licenses/sls-srtla/ && \
@@ -40,7 +41,7 @@ FROM alexanderwagnerdev/alpine:latest
 
 RUN apk update && \
     apk upgrade && \
-    apk add --no-cache libgcc libssl3 libcrypto3 libstdc++ su-exec && \
+    apk add --no-cache libcrypto3 libgcc libssl3 libstdc++ su-exec && \
     rm -rf /var/cache/apk/* && \
     adduser -D -H -u 3001 -s /sbin/nologin sls
 
