@@ -3,8 +3,8 @@ FROM alexanderwagnerdev/alpine:builder AS sls-builder
 # sls-srtla: SRT Live Server with integrated SRTLA, one Rust binary built on
 # unmodified Haivision libsrt (vendored in the source tree).
 ARG SLS_SRTLA_REPO=https://github.com/AlexanderWagnerDev/sls-srtla.git
-# sls-srtla uses SHA-256 object ids; pin a full commit id from its main branch.
-ARG SLS_SRTLA_REF=6c5ad79a2bcd89bfb67371da0df76c3b3a37e7cc77f3b9945b4f25c6328bf452
+# Branch, tag or full commit id (sls-srtla uses SHA-256 object ids).
+ARG SLS_SRTLA_REF=main
 
 WORKDIR /tmp
 
