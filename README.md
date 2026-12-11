@@ -29,7 +29,7 @@ A Docker container for running [sls-srtla](https://github.com/AlexanderWagnerDev
 - **Health / Metrics:** `http://ip:8080/healthz`, `http://ip:8080/metrics`
 - **API:** `http://ip:8080/api/v1` (OpenAPI: `/api/v1/openapi.json`)
 
-> **Note:** `{livekey}`, `{playkey}` and `{statskey}` are managed with [slspanel](https://github.com/AlexanderWagnerDev/slspanel-docker) or the `/api/v1/streams` API. The stats key is a separate per-stream key, not the player key.
+> **Note:** `{livekey}`, `{playkey}` and `{statskey}` are managed with [slspanel](https://github.com/AlexanderWagnerDev/slspanel-docker) (`beta`, which uses `/api/v1`) or the `/api/v1/streams` API. The stats key is a separate per-stream key, not the player key.
 
 ### Admin API key
 
@@ -41,7 +41,7 @@ Mount the existing data directory at `/var/lib/sls`. On the first start the SLS 
 
 ### Configuration
 
-The default configuration is `/etc/sls-srtla/config.toml` (see [`conf/config.toml`](conf/config.toml)). Mount your own file there, or point `SLS_CONFIG` at it. Log level: `RUST_LOG` (default `info`).
+The default configuration is `/etc/sls-srtla/config.toml` (see [`conf/config.toml`](conf/config.toml)). Mount your own file there, or point `SLS_CONFIG` at it; `SLS_ADMIN_KEY` works with a custom file too. Log level: `RUST_LOG` (default `info`).
 
 ## 🔌 Port Configuration
 
@@ -99,7 +99,7 @@ Ein Docker-Container für [sls-srtla](https://github.com/AlexanderWagnerDev/sls-
 - **Health / Metriken:** `http://ip:8080/healthz`, `http://ip:8080/metrics`
 - **API:** `http://ip:8080/api/v1` (OpenAPI: `/api/v1/openapi.json`)
 
-> **Hinweis:** `{livekey}`, `{playkey}` und `{statskey}` werden mit [slspanel](https://github.com/AlexanderWagnerDev/slspanel-docker) oder der `/api/v1/streams`-API verwaltet. Der Stats-Key ist ein eigener Key pro Stream, nicht der Player-Key.
+> **Hinweis:** `{livekey}`, `{playkey}` und `{statskey}` werden mit [slspanel](https://github.com/AlexanderWagnerDev/slspanel-docker) (`beta`, nutzt `/api/v1`) oder der `/api/v1/streams`-API verwaltet. Der Stats-Key ist ein eigener Key pro Stream, nicht der Player-Key.
 
 ### Admin-API-Key
 
@@ -111,7 +111,7 @@ Das bestehende Datenverzeichnis unter `/var/lib/sls` einhängen. Beim ersten Sta
 
 ### Konfiguration
 
-Die Standardkonfiguration ist `/etc/sls-srtla/config.toml` (siehe [`conf/config.toml`](conf/config.toml)). Eigene Datei dort einhängen oder `SLS_CONFIG` darauf zeigen lassen. Log-Level: `RUST_LOG` (Standard `info`).
+Die Standardkonfiguration ist `/etc/sls-srtla/config.toml` (siehe [`conf/config.toml`](conf/config.toml)). Eigene Datei dort einhängen oder `SLS_CONFIG` darauf zeigen lassen; `SLS_ADMIN_KEY` funktioniert auch mit einer eigenen Datei. Log-Level: `RUST_LOG` (Standard `info`).
 
 ## 🔌 Port-Konfiguration
 

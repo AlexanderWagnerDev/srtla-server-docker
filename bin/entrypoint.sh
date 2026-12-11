@@ -31,14 +31,29 @@ if [ -n "${SLS_ADMIN_KEY:-}" ]; then
     chmod 700 "$runtime_dir"
     (umask 077 && printf '%s\n' "$SLS_ADMIN_KEY" > "$runtime_dir/admin_key")
     chown sls:sls "$runtime_dir/admin_key"
-    if [ "${SLS_CONFIG:-}" = "/etc/sls-srtla/config.toml" ]; then
-        sed 's|^# admin_key_file = |admin_key_file = |' /etc/sls-srtla/config.toml \
-            > "$runtime_dir/config.toml"
-        chmod 644 "$runtime_dir/config.toml"
-        export SLS_CONFIG="$runtime_dir/config.toml"
-    else
-        echo "entrypoint: custom SLS_CONFIG in use; set database.admin_key_file = \"$runtime_dir/admin_key\" there" >&2
+    # Run with a copy of the configuration that points database.admin_key_file
+    # at the key, whether it is the bundled file or a mounted one.
+    config="${SLS_CONFIG:-/etc/sls-srtla/config.toml}"
+    if [ ! -r "$config" ]; then
+        echo "entrypoint: cannot read configuration $config" >&2
+        exit 78
     fi
+    if grep -Eq '^[[:space:]]*admin_key_file[[:space:]]*=' "$config"; then
+        echo "entrypoint: SLS_ADMIN_KEY is set but $config already sets database.admin_key_file; use one of them" >&2
+        exit 78
+    fi
+    key_line="admin_key_file = \"$runtime_dir/admin_key\""
+    (
+        umask 077
+        if grep -Eq '^[[:space:]]*\[database\][[:space:]]*(#.*)?$' "$config"; then
+            awk -v line="$key_line" '{ print } /^[[:space:]]*\[database\][[:space:]]*(#.*)?$/ { print line }' "$config"
+        else
+            cat "$config"
+            printf '\n[database]\n%s\n' "$key_line"
+        fi > "$runtime_dir/config.toml"
+    )
+    chown sls:sls "$runtime_dir/config.toml"
+    export SLS_CONFIG="$runtime_dir/config.toml"
     unset SLS_ADMIN_KEY
 fi
 
