@@ -37,7 +37,7 @@ Mount the existing data directory at `/var/lib/sls`. On the first start the SLS 
 
 ### Configuration
 
-The default configuration is `/etc/sls-srtla/config.toml` (see [`conf/config.toml`](conf/config.toml)). Mount your own file there, or point `SLS_CONFIG` at it. Log level: `RUST_LOG` (default `info`).
+The default configuration is `/etc/sls-srtla/config.toml` (see [`conf/config.toml`](conf/config.toml)). Mount your own file there, or point `SLS_CONFIG` at it; `SLS_ADMIN_KEY` works with a custom file too. Log level: `RUST_LOG` (default `info`).
 
 ## 🔌 Port Configuration
 
@@ -103,7 +103,7 @@ Das bestehende Datenverzeichnis unter `/var/lib/sls` einhängen. Beim ersten Sta
 
 ### Konfiguration
 
-Die Standardkonfiguration ist `/etc/sls-srtla/config.toml` (siehe [`conf/config.toml`](conf/config.toml)). Eigene Datei dort einhängen oder `SLS_CONFIG` darauf zeigen lassen. Log-Level: `RUST_LOG` (Standard `info`).
+Die Standardkonfiguration ist `/etc/sls-srtla/config.toml` (siehe [`conf/config.toml`](conf/config.toml)). Eigene Datei dort einhängen oder `SLS_CONFIG` darauf zeigen lassen; `SLS_ADMIN_KEY` funktioniert auch mit einer eigenen Datei. Log-Level: `RUST_LOG` (Standard `info`).
 
 ## 🔌 Port-Konfiguration
 
