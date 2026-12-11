@@ -16,9 +16,9 @@ services:
       - ./data:/var/lib/sls
 
   slspanel:
-    # Opt in only after the /api/v1-compatible beta image is published.
+    # Opt in only after the /api/v1-compatible own image is published.
     profiles: [panel]
-    image: alexanderwagnerdev/slspanel:beta
+    image: alexanderwagnerdev/slspanel:own
     depends_on:
       - srtla-server
     container_name: slspanel
