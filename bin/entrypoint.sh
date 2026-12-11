@@ -37,6 +37,8 @@ if [ -n "${SLS_ADMIN_KEY:-}" ]; then
                 echo "entrypoint: with SLS_ADMIN_KEY, select the config via SLS_CONFIG, not --config/-c" >&2
                 exit 78
                 ;;
+            *)
+                ;;
         esac
     done
 
