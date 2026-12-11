@@ -16,7 +16,6 @@ services:
       - ./data:/var/lib/sls
 
   slspanel:
-    # Opt in only after the /api/v1-compatible own image is published.
     profiles: [panel]
     image: alexanderwagnerdev/slspanel:own
     depends_on:

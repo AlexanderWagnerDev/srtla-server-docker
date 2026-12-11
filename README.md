@@ -9,7 +9,7 @@ A Docker container for running [sls-srtla](https://github.com/AlexanderWagnerDev
 
 ## 🚀 Quick Start
 
-Start the server with `docker compose up -d`. The optional panel uses `alexanderwagnerdev/slspanel:own`. Wait for the `/api/v1`-compatible `own` image to be published before enabling the panel. Until then, manage streams directly through the API. Installer integrations using the old API are not compatible. Once the updated image is available, set `SLS_ADMIN_KEY` (or `SLS_PANEL_API_KEY` for an existing database), `SLS_PANEL_PASSWORD` and optionally `SLS_DOMAIN_IP` in `.env`, then run `docker compose --profile panel up -d`. For a fresh database, set `SLS_ADMIN_KEY` before starting the server; for an existing database, use an existing valid API key.
+Start the server with `docker compose up -d`. The optional panel uses `alexanderwagnerdev/slspanel:own`. Set `SLS_ADMIN_KEY` (or `SLS_PANEL_API_KEY` for an existing database), `SLS_PANEL_PASSWORD` and optionally `SLS_DOMAIN_IP` in `.env`, then run `docker compose --profile panel up -d`. For a fresh database, set `SLS_ADMIN_KEY` before starting the server; for an existing database, use an existing valid API key.
 
 ## 📖 Usage
 
@@ -25,7 +25,7 @@ Start the server with `docker compose up -d`. The optional panel uses `alexander
 - **Health / Metrics:** `http://ip:8080/healthz`, `http://ip:8080/metrics`
 - **API:** `http://ip:8080/api/v1` (OpenAPI: `/api/v1/openapi.json`)
 
-> **Note:** `{livekey}`, `{playkey}` and `{statskey}` are managed using the `/api/v1/streams` API or the [slspanel `own` image](https://github.com/AlexanderWagnerDev/slspanel-docker/tree/own) once its API-compatible update is published. The stats key is a separate per-stream key, not the player key.
+> **Note:** `{livekey}`, `{playkey}` and `{statskey}` are managed using the `/api/v1/streams` API or the [slspanel `own` image](https://github.com/AlexanderWagnerDev/slspanel-docker/tree/own). The stats key is a separate per-stream key, not the player key.
 
 ### Admin API key
 
@@ -59,7 +59,7 @@ This project is based on the following open-source components:
 
 - **Docker Hub:** [alexanderwagnerdev/srtla-server](https://hub.docker.com/r/alexanderwagnerdev/srtla-server)
 - **Installer:** [stream-relay-installer](https://github.com/AlexanderWagnerDev/stream-relay-installer)
-- **Management Panel (own, API-compatible image required):** [slspanel-docker](https://github.com/AlexanderWagnerDev/slspanel-docker/tree/own)
+- **Management Panel (own):** [slspanel-docker](https://github.com/AlexanderWagnerDev/slspanel-docker/tree/own)
 
 ## 📄 License
 
@@ -75,7 +75,7 @@ Ein Docker-Container für [sls-srtla](https://github.com/AlexanderWagnerDev/sls-
 
 ## 🚀 Schnellstart
 
-Starte den Server mit `docker compose up -d`. Das optionale Panel verwendet `alexanderwagnerdev/slspanel:own`. Aktiviere das Panel erst, sobald das mit `/api/v1` kompatible `own`-Image veröffentlicht wurde. Bis dahin werden Streams direkt über die API verwaltet. Installer-Integrationen mit der alten API sind nicht kompatibel. Sobald das aktualisierte Image verfügbar ist, setze `SLS_ADMIN_KEY` (oder `SLS_PANEL_API_KEY` bei einer bestehenden Datenbank), `SLS_PANEL_PASSWORD` und optional `SLS_DOMAIN_IP` in `.env` und starte `docker compose --profile panel up -d`. Bei einer neuen Datenbank `SLS_ADMIN_KEY` vor dem Serverstart setzen, bei einer bestehenden Datenbank einen gültigen vorhandenen API-Key verwenden.
+Starte den Server mit `docker compose up -d`. Das optionale Panel verwendet `alexanderwagnerdev/slspanel:own`. Setze `SLS_ADMIN_KEY` (oder `SLS_PANEL_API_KEY` bei einer bestehenden Datenbank), `SLS_PANEL_PASSWORD` und optional `SLS_DOMAIN_IP` in `.env` und starte `docker compose --profile panel up -d`. Bei einer neuen Datenbank `SLS_ADMIN_KEY` vor dem Serverstart setzen, bei einer bestehenden Datenbank einen gültigen vorhandenen API-Key verwenden.
 
 ## 📖 Verwendung
 
@@ -91,7 +91,7 @@ Starte den Server mit `docker compose up -d`. Das optionale Panel verwendet `ale
 - **Health / Metriken:** `http://ip:8080/healthz`, `http://ip:8080/metrics`
 - **API:** `http://ip:8080/api/v1` (OpenAPI: `/api/v1/openapi.json`)
 
-> **Hinweis:** `{livekey}`, `{playkey}` und `{statskey}` werden über die `/api/v1/streams`-API oder das [slspanel-`own`-Image](https://github.com/AlexanderWagnerDev/slspanel-docker/tree/own) nach Veröffentlichung des API-kompatiblen Updates verwaltet. Der Stats-Key ist ein eigener Key pro Stream, nicht der Player-Key.
+> **Hinweis:** `{livekey}`, `{playkey}` und `{statskey}` werden über die `/api/v1/streams`-API oder das [slspanel-`own`-Image](https://github.com/AlexanderWagnerDev/slspanel-docker/tree/own) verwaltet. Der Stats-Key ist ein eigener Key pro Stream, nicht der Player-Key.
 
 ### Admin-API-Key
 
@@ -125,7 +125,7 @@ Dieses Projekt basiert auf folgenden Open-Source-Komponenten:
 
 - **Docker Hub:** [alexanderwagnerdev/srtla-server](https://hub.docker.com/r/alexanderwagnerdev/srtla-server)
 - **Installer:** [stream-relay-installer](https://github.com/AlexanderWagnerDev/stream-relay-installer)
-- **Verwaltungs-Panel (own, API-kompatibles Image erforderlich):** [slspanel-docker](https://github.com/AlexanderWagnerDev/slspanel-docker/tree/own)
+- **Verwaltungs-Panel (own):** [slspanel-docker](https://github.com/AlexanderWagnerDev/slspanel-docker/tree/own)
 
 ## 📄 Lizenz
 
