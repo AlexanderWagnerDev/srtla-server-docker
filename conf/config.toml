@@ -43,5 +43,5 @@ path = "/var/lib/sls/streams.db"
 create_if_missing = true
 import_sls = true
 backup_before_import = true
-# Enabled by the entrypoint when SLS_ADMIN_KEY is set. Keep this line last.
-# admin_key_file = "/run/sls-srtla/admin_key"
+# The entrypoint sets admin_key_file in a private runtime copy when SLS_ADMIN_KEY is set.
+# Alternatively, configure a readable key file directly here.

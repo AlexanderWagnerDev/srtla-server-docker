@@ -9,11 +9,7 @@ A Docker container for running [sls-srtla](https://github.com/AlexanderWagnerDev
 
 ## 🚀 Quick Start
 
-> **Recommended:** Use the automated installer for the best experience:
-> 
-> **[stream-relay-installer](https://github.com/AlexanderWagnerDev/stream-relay-installer)**
->
-> This installer provides proper configuration, management, and deployment of the SRTLA server.
+Start the server with `docker compose up -d`. The optional panel requires the [/api/v1-compatible beta](https://github.com/AlexanderWagnerDev/slspanel-docker/tree/beta); the legacy panel (`latest`) and installer integrations using the old API are not compatible. Once the updated beta image has been published, set `SLS_ADMIN_KEY` (or `SLS_PANEL_API_KEY` for an existing database), `SLS_PANEL_PASSWORD` and optionally `SLS_DOMAIN_IP` in `.env`, then run `docker compose --profile panel up -d`. For a fresh database, set `SLS_ADMIN_KEY` before starting the server; for an existing database, use an existing valid API key.
 
 ## 📖 Usage
 
@@ -29,11 +25,11 @@ A Docker container for running [sls-srtla](https://github.com/AlexanderWagnerDev
 - **Health / Metrics:** `http://ip:8080/healthz`, `http://ip:8080/metrics`
 - **API:** `http://ip:8080/api/v1` (OpenAPI: `/api/v1/openapi.json`)
 
-> **Note:** `{livekey}`, `{playkey}` and `{statskey}` are managed with [slspanel](https://github.com/AlexanderWagnerDev/slspanel-docker) or the `/api/v1/streams` API. The stats key is a separate per-stream key, not the player key.
+> **Note:** `{livekey}`, `{playkey}` and `{statskey}` are managed using the `/api/v1/streams` API or the [compatible slspanel beta](https://github.com/AlexanderWagnerDev/slspanel-docker/tree/beta). The stats key is a separate per-stream key, not the player key.
 
 ### Admin API key
 
-Set `SLS_ADMIN_KEY` (at least 24 characters) to choose the admin API key that is created on the first start. Without it, a key is generated and printed to the container log once. An imported SLS database keeps its existing API keys.
+Set `SLS_ADMIN_KEY` (at least 24 characters) to choose the admin API key that is created on the first start. Without it, a key is generated and printed to the container log once. An imported SLS database keeps its existing API keys. For Compose, set `SLS_ADMIN_KEY` in your environment or `.env`; leaving it unset enables automatic key generation. The root entrypoint adds `database.admin_key_file` to a private runtime copy of the selected TOML, including custom mounts. Use `SLS_CONFIG` instead of `--config`/`-c` when setting `SLS_ADMIN_KEY`. If the TOML already sets `database.admin_key_file`, use that setting instead of the environment variable. The mounted file stays unchanged. For non-root containers, configure `database.admin_key_file` directly.
 
 ### Migrating from the SLS image
 
@@ -63,7 +59,7 @@ This project is based on the following open-source components:
 
 - **Docker Hub:** [alexanderwagnerdev/srtla-server](https://hub.docker.com/r/alexanderwagnerdev/srtla-server)
 - **Installer:** [stream-relay-installer](https://github.com/AlexanderWagnerDev/stream-relay-installer)
-- **Management Panel:** [slspanel-docker](https://github.com/AlexanderWagnerDev/slspanel-docker)
+- **Management Panel (beta, `/api/v1`):** [slspanel-docker](https://github.com/AlexanderWagnerDev/slspanel-docker/tree/beta)
 
 ## 📄 License
 
@@ -79,11 +75,7 @@ Ein Docker-Container für [sls-srtla](https://github.com/AlexanderWagnerDev/sls-
 
 ## 🚀 Schnellstart
 
-> **Empfohlen:** Nutze den automatisierten Installer für die beste Erfahrung:
-> 
-> **[stream-relay-installer](https://github.com/AlexanderWagnerDev/stream-relay-installer)**
->
-> Dieser Installer bietet eine korrekte Konfiguration, Verwaltung und Deployment des SRTLA-Servers.
+Starte den Server mit `docker compose up -d`. Das optionale Panel benötigt die [/api/v1-kompatible Beta](https://github.com/AlexanderWagnerDev/slspanel-docker/tree/beta); das bisherige Panel (`latest`) und Installer-Integrationen mit der alten API sind nicht kompatibel. Sobald das aktualisierte Beta-Image veröffentlicht ist, setze `SLS_ADMIN_KEY` (oder `SLS_PANEL_API_KEY` bei einer bestehenden Datenbank), `SLS_PANEL_PASSWORD` und optional `SLS_DOMAIN_IP` in `.env` und starte `docker compose --profile panel up -d`. Bei einer neuen Datenbank `SLS_ADMIN_KEY` vor dem Serverstart setzen, bei einer bestehenden Datenbank einen gültigen vorhandenen API-Key verwenden.
 
 ## 📖 Verwendung
 
@@ -99,11 +91,11 @@ Ein Docker-Container für [sls-srtla](https://github.com/AlexanderWagnerDev/sls-
 - **Health / Metriken:** `http://ip:8080/healthz`, `http://ip:8080/metrics`
 - **API:** `http://ip:8080/api/v1` (OpenAPI: `/api/v1/openapi.json`)
 
-> **Hinweis:** `{livekey}`, `{playkey}` und `{statskey}` werden mit [slspanel](https://github.com/AlexanderWagnerDev/slspanel-docker) oder der `/api/v1/streams`-API verwaltet. Der Stats-Key ist ein eigener Key pro Stream, nicht der Player-Key.
+> **Hinweis:** `{livekey}`, `{playkey}` und `{statskey}` werden über die `/api/v1/streams`-API oder das [kompatible slspanel-Beta](https://github.com/AlexanderWagnerDev/slspanel-docker/tree/beta) verwaltet. Der Stats-Key ist ein eigener Key pro Stream, nicht der Player-Key.
 
 ### Admin-API-Key
 
-Mit `SLS_ADMIN_KEY` (mindestens 24 Zeichen) legst du den Admin-API-Key fest, der beim ersten Start angelegt wird. Ohne die Variable wird ein Key erzeugt und einmalig ins Container-Log geschrieben. Eine importierte SLS-Datenbank behält ihre bestehenden API-Keys.
+Mit `SLS_ADMIN_KEY` (mindestens 24 Zeichen) legst du den Admin-API-Key fest, der beim ersten Start angelegt wird. Ohne die Variable wird ein Key erzeugt und einmalig ins Container-Log geschrieben. Eine importierte SLS-Datenbank behält ihre bestehenden API-Keys. Setze `SLS_ADMIN_KEY` für Compose in der Umgebung oder in `.env`; ohne Angabe wird automatisch ein Key erzeugt. Der Root-Entrypoint ergänzt `database.admin_key_file` in einer privaten Laufzeitkopie der ausgewählten TOML, auch bei eigenen Mounts. Wähle bei gesetztem `SLS_ADMIN_KEY` die Konfiguration über `SLS_CONFIG` statt `--config`/`-c`. Falls `database.admin_key_file` bereits gesetzt ist, verwende diese Einstellung statt der Umgebungsvariable. Die eingebundene Datei bleibt unverändert. Bei einem Nicht-Root-Container muss `database.admin_key_file` direkt konfiguriert werden.
 
 ### Migration vom SLS-Image
 
@@ -133,7 +125,7 @@ Dieses Projekt basiert auf folgenden Open-Source-Komponenten:
 
 - **Docker Hub:** [alexanderwagnerdev/srtla-server](https://hub.docker.com/r/alexanderwagnerdev/srtla-server)
 - **Installer:** [stream-relay-installer](https://github.com/AlexanderWagnerDev/stream-relay-installer)
-- **Verwaltungs-Panel:** [slspanel-docker](https://github.com/AlexanderWagnerDev/slspanel-docker)
+- **Verwaltungs-Panel (Beta, `/api/v1`):** [slspanel-docker](https://github.com/AlexanderWagnerDev/slspanel-docker/tree/beta)
 
 ## 📄 Lizenz
 
