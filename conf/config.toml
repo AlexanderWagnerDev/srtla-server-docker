@@ -1,0 +1,47 @@
+# sls-srtla configuration for the srtla-server container.
+# Reference: https://github.com/AlexanderWagnerDev/sls-srtla/blob/main/docs/CONFIGURATION.md
+# Unknown keys are rejected at startup. Durations: "500ms", "10s", "2m".
+# Logging is controlled with the RUST_LOG environment variable (default: info).
+
+[ingest]
+# SRT publishers.
+listen = "0.0.0.0:4001"
+backlog = 100
+latency_ms = 2000
+peer_latency_ms = 200
+loss_max_ttl = 30
+max_bitrate_kbps = 20000
+allow_unencrypted = true
+
+[egress]
+# SRT players.
+listen = "0.0.0.0:4000"
+backlog = 100
+latency_ms = 2000
+min_latency_ms = 200
+max_latency_ms = 5000
+
+[srtla]
+enabled = true
+listen = "0.0.0.0:5000"
+
+[api]
+# HTTP API, /stats, /healthz and /metrics.
+listen = "0.0.0.0:8080"
+rate_limit = 1000
+rate_limit_stats = 1000
+require_stats_key = true
+
+[server]
+publisher_exit_delay = "10s"
+idle_streams_timeout = "15s"
+
+[database]
+# Same path as SLS: an existing SLS streams.db in the volume is imported once.
+path = "/var/lib/sls/streams.db"
+# The data directory is a Docker volume, so the first start creates the database.
+create_if_missing = true
+import_sls = true
+backup_before_import = true
+# The entrypoint sets admin_key_file in a private runtime copy when SLS_ADMIN_KEY is set.
+# Alternatively, configure a readable key file directly here.
