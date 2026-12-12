@@ -1,0 +1,150 @@
+
+# sls-srtla configuration for the srtla-server container.
+# Reference: https://github.com/AlexanderWagnerDev/sls-srtla/blob/main/docs/CONFIGURATION.md
+# Unknown keys are rejected at startup. Durations: "500ms", "10s", "2m".
+# Logging is controlled with the RUST_LOG environment variable (default: info).
+#
+# Capacity limits are deliberately generous to avoid restricting legitimate
+# usage. Actual capacity depends on CPU, memory and network bandwidth.
+
+[ingest]
+# SRT publishers.
+listen = "0.0.0.0:4001"
+
+# Pending connection queue and concurrent publisher limit per ingest gate.
+backlog = 4096
+max_streams = 4096
+
+# SRT latency and packet reordering tolerance.
+latency_ms = 2000
+peer_latency_ms = 200
+loss_max_ttl = 50
+
+# MPEG-TS payload size (7 x 188 bytes).
+payload_size = 1316
+
+# Expected maximum bitrate used for SRT buffer sizing.
+# This is not a hard bitrate limit.
+max_bitrate_kbps = 20000
+
+# Time without peer traffic before the SRT connection is closed.
+peer_idle_timeout_ms = 15000
+
+# Allow publishers without SRT encryption.
+allow_unencrypted = true
+
+[egress]
+# SRT players.
+listen = "0.0.0.0:4000"
+
+# Pending connection queue.
+backlog = 4096
+
+# Default player latency and requested latency bounds.
+latency_ms = 2000
+min_latency_ms = 120
+max_latency_ms = 10000
+
+# Concurrent player limits.
+max_players_per_stream = 256
+max_players_total = 16384
+
+# Disconnect persistently slow players based on their send-drop ratio.
+slow_player_drop_ratio = 5.0
+slow_player_window = "10s"
+
+[srtla]
+# Integrated SRTLA link aggregation receiver.
+enabled = true
+listen = "0.0.0.0:5000"
+
+# Internal loopback SRT port. 0 selects a free port automatically.
+internal_port = 0
+
+# Log individual SRTLA link events.
+log_links = false
+
+[srtla.receiver]
+# Maximum concurrent groups and network links per group.
+max_links_per_group = 64
+max_groups = 16384
+
+# Expiration timeouts for inactive links and pending registrations.
+link_timeout = "15s"
+group_timeout = "10s"
+
+# Registration rate limiting per source IP.
+reg_burst = 128
+reg_per_sec = 64
+max_rate_sources = 65536
+
+# Adaptive ACK throttling for links with excessive reordering or duplication.
+ack_throttle = true
+
+[api]
+# HTTP API, /stats, /healthz and /metrics.
+listen = "0.0.0.0:8080"
+
+# Requests per minute per source IP.
+# 0 disables the respective rate limit.
+rate_limit = 12000
+rate_limit_stats = 30000
+
+# Maximum HTTP request body size in bytes.
+max_body_bytes = 65536
+
+# Require a valid per-stream statistics key.
+require_stats_key = true
+
+# Only enable behind a trusted reverse proxy that controls forwarded headers.
+trust_forwarded_for = false
+
+[server]
+# SRT media worker threads.
+# 0 automatically detects available CPUs, capped at 16 workers.
+worker_threads = 0
+
+# Worker threads for HTTP, database and webhook processing.
+control_threads = 4
+
+# Keep existing players connected during publisher reconnects.
+publisher_exit_delay = "30s"
+
+# Remove inactive stream entries from the runtime registry.
+# Persistent stream definitions and keys are not deleted.
+idle_streams_timeout = "60s"
+
+# Grace period for clean server shutdown.
+shutdown_grace = "10s"
+
+# Maximum number of queued webhook events.
+webhook_queue = 50000
+
+[database]
+# Same path as SLS: an existing SLS streams.db in the volume is imported once.
+path = "/var/lib/sls/streams.db"
+
+# The data directory is a Docker volume, so the first start creates the database.
+create_if_missing = true
+import_sls = true
+backup_before_import = true
+
+# Access log retention in days. 0 keeps logs indefinitely.
+access_log_retention_days = 30
+
+# The entrypoint sets admin_key_file in a private runtime copy when SLS_ADMIN_KEY is set.
+# Alternatively, configure a readable key file directly here.
+
+[limits]
+# Actual per-stream bitrate limit in kbps.
+# 0 disables bitrate enforcement.
+max_bitrate_kbps = 0
+
+# Bitrate measurement window.
+bitrate_window = "5s"
+
+# Action when the bitrate limit is exceeded: "warn" or "disconnect".
+bitrate_action = "warn"
+
+# Publisher takeover policy: "never", "same_ip" or "always".
+takeover = "same_ip"
