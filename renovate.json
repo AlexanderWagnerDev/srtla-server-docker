@@ -23,6 +23,34 @@
         "OpenIRL/srt"
       ],
       "versioning": "regex:^v?(?<major>\\d+)\\.(?<minor>\\d+)\\.(?<patch>\\d+)\\+openirl\\.(?<build>\\d+)$"
+    },
+    {
+      "description": "Branch beta follows the beta channel of slspanel and srtla-server",
+      "matchBaseBranches": ["beta"],
+      "matchDatasources": ["docker"],
+      "matchPackageNames": ["alexanderwagnerdev/slspanel", "alexanderwagnerdev/srtla-server"],
+      "allowedVersions": "/^beta$/"
+    },
+    {
+      "description": "Branch next follows the next channel of srtla-server and the latest slspanel",
+      "matchBaseBranches": ["next"],
+      "matchDatasources": ["docker"],
+      "matchPackageNames": ["alexanderwagnerdev/srtla-server"],
+      "allowedVersions": "/^next$/"
+    },
+    {
+      "description": "Branch next follows the next channel of srtla-server and the latest slspanel",
+      "matchBaseBranches": ["next"],
+      "matchDatasources": ["docker"],
+      "matchPackageNames": ["alexanderwagnerdev/slspanel"],
+      "allowedVersions": "/^latest$/"
+    },
+    {
+      "description": "Branch own follows the own channel of slspanel and srtla-server",
+      "matchBaseBranches": ["own"],
+      "matchDatasources": ["docker"],
+      "matchPackageNames": ["alexanderwagnerdev/slspanel", "alexanderwagnerdev/srtla-server"],
+      "allowedVersions": "/^own$/"
     }
   ],
   "customManagers": [
