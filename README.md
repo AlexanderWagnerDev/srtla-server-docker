@@ -112,3 +112,7 @@ Dieses Projekt basiert auf folgenden Open-Source-Komponenten:
 ## 📄 Lizenz
 
 Details siehe LICENSE-Datei.
+
+## Docker Validation
+
+The separate `Docker Validation` workflow runs on every branch push or manually and never publishes images. The multi-platform publishing workflow is independent.
