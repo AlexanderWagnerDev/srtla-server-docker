@@ -15,6 +15,7 @@ listen = "0.0.0.0:4001"
 backlog = 4096
 max_streams = 4096
 
+# Minimum negotiated receiver latency; the sender can request more.
 # SRT latency and packet reordering tolerance.
 latency_ms = 120
 # Maximum negotiated publisher latency; 0 disables the upper bound.
@@ -117,11 +118,11 @@ worker_threads = 0
 control_threads = 4
 
 # Keep existing players connected during publisher reconnects.
-publisher_exit_delay = "10s"
+publisher_exit_delay = "60s"
 
 # Remove inactive stream entries from the runtime registry.
 # Persistent stream definitions and keys are not deleted.
-idle_streams_timeout = "15s"
+idle_streams_timeout = "60s"
 
 # Grace period for clean server shutdown.
 shutdown_grace = "10s"
