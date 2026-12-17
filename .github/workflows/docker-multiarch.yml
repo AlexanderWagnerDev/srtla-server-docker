@@ -2,10 +2,6 @@ name: Docker Multi-Platform Build
 
 on:
   workflow_dispatch:
-  push:
-    branches: [beta]
-  pull_request:
-    branches: [beta]
 
 jobs:
   validate:
