@@ -55,7 +55,7 @@ docker build --no-cache -t sls-srtla:local .
 bash tests/smoke-test.sh sls-srtla:local
 ```
 
-The builder requires Rust 1.95 or newer. The exact upstream commit used by each image is recorded in `/usr/local/share/licenses/sls-srtla/REVISION`. Pushes and pull requests targeting `beta` validate the image; manual runs on `beta` publish only after validation passes.
+The builder requires Rust 1.95 or newer. The exact upstream commit used by each image is recorded in `/usr/local/share/licenses/sls-srtla/REVISION`. The workflow runs only when manually triggered on `beta` and publishes only after validation passes.
 
 ## 🔌 Port Configuration
 
@@ -139,7 +139,7 @@ docker build --no-cache -t sls-srtla:local .
 bash tests/smoke-test.sh sls-srtla:local
 ```
 
-Der Builder benötigt Rust 1.95 oder neuer. Der genaue Upstream-Commit jedes Images steht in `/usr/local/share/licenses/sls-srtla/REVISION`. Pushes und Pull Requests für `beta` validieren das Image; manuelle Ausführungen auf `beta` veröffentlichen erst nach erfolgreichen Tests.
+Der Builder benötigt Rust 1.95 oder neuer. Der genaue Upstream-Commit jedes Images steht in `/usr/local/share/licenses/sls-srtla/REVISION`. Der Workflow wird nur manuell auf `beta` gestartet und veröffentlicht erst nach erfolgreichen Tests.
 
 ## 🔌 Port-Konfiguration
 
