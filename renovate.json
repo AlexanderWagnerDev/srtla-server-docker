@@ -1,20 +1,8 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
   "extends": [
-    "config:recommended"
+    "github>OpenRTMP/.github:renovate-preset"
   ],
-  "ignorePresets": [
-    "group:monorepos",
-    "group:recommended"
-  ],
-  "dependencyDashboard": {
-    "enabled": true
-  },
-  "dependencyDashboardApproval": false,
-  "vulnerabilityAlerts": {
-    "enabled": true
-  },
-  "osvVulnerabilityAlerts": true,
   "baseBranchPatterns": [
     "$default",
     "beta",
@@ -25,12 +13,18 @@
     "/^stable\\//",
     "/^feature\\//"
   ],
-  "minimumReleaseAge": null,
-  "prCreation": "immediate",
-  "prHourlyLimit": 0,
-  "lockFileMaintenance": {
-    "enabled": true
-  },
+  "packageRules": [
+    {
+      "description": "Track OpenIRL SRT revisions rather than plain SRT tags",
+      "matchDatasources": [
+        "github-tags"
+      ],
+      "matchPackageNames": [
+        "OpenIRL/srt"
+      ],
+      "versioning": "regex:^v?(?<major>\\d+)\\.(?<minor>\\d+)\\.(?<patch>\\d+)\\+openirl\\.(?<build>\\d+)$"
+    }
+  ],
   "customManagers": [
     {
       "customType": "regex",
@@ -43,18 +37,6 @@
       ],
       "datasourceTemplate": "github-tags",
       "versioningTemplate": "semver-coerced"
-    }
-  ],
-  "packageRules": [
-    {
-      "description": "Track OpenIRL SRT revisions rather than plain SRT tags",
-      "matchDatasources": [
-        "github-tags"
-      ],
-      "matchPackageNames": [
-        "OpenIRL/srt"
-      ],
-      "versioning": "regex:^v?(?<major>\\d+)\\.(?<minor>\\d+)\\.(?<patch>\\d+)\\+openirl\\.(?<build>\\d+)$"
     }
   ]
 }
