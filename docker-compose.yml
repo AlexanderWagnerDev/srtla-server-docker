@@ -3,6 +3,7 @@ services:
     image: alexanderwagnerdev/srtla-server:beta
     container_name: srtla-server
     restart: unless-stopped
+    stop_grace_period: 30s
     ports:
       - "8789:8080/tcp"
       - "5000:5000/udp"
@@ -20,7 +21,8 @@ services:
     profiles: [panel]
     image: alexanderwagnerdev/slspanel:beta
     depends_on:
-      - srtla-server
+      srtla-server:
+        condition: service_healthy
     container_name: slspanel
     restart: unless-stopped
     environment:

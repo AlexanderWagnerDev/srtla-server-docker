@@ -1,0 +1,78 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+image=${1:?Usage: smoke-test.sh IMAGE}
+container="sls-srtla-smoke-$$"
+volume="sls-srtla-smoke-$$"
+# Test-only credential, never a production secret.
+admin_key="ak_smoke_test_only_0123456789abcdef"
+created=0
+cleanup() {
+    local status=$?
+    if (( created )); then
+        if (( status != 0 )); then docker logs "$container" >&2 || true; fi
+        docker rm -f "$container" >/dev/null 2>&1 || true
+    fi
+    docker volume rm "$volume" >/dev/null 2>&1 || true
+}
+trap cleanup EXIT
+
+docker run --rm "$image" --print-config >/dev/null
+docker run --rm "$image" --check
+revision=$(docker run --rm --entrypoint cat "$image" /usr/local/share/licenses/sls-srtla/REVISION)
+[[ "$revision" =~ ^[0-9a-f]{40}$ ]]
+echo "Testing upstream revision $revision"
+
+docker volume create "$volume" >/dev/null
+docker run -d --name "$container" -p 127.0.0.1::8080 \
+    -v "$volume:/var/lib/sls" -e "SLS_ADMIN_KEY=$admin_key" "$image" >/dev/null
+created=1
+base="http://$(docker port "$container" 8080/tcp)"
+ready() {
+    for ((attempt=0; attempt<60; attempt++)); do
+        if curl -fsS --max-time 3 "$base/readyz" >/dev/null 2>&1; then return; fi
+        if [[ "$(docker inspect -f '{{.State.Running}}' "$container")" != true ]]; then return 1; fi
+        sleep 1
+    done
+    echo "Server did not become ready" >&2
+    return 1
+}
+api() {
+    curl -fsS --max-time 10 -H "Authorization: Bearer $admin_key" "$@"
+}
+stats() {
+    curl -fsS --max-time 10 "$base/stats?key=$1"
+}
+ready
+curl -fsS --max-time 10 "$base/healthz" | jq -e '.status == "ok" and .schema == "stats.v1"'
+curl -fsS --max-time 10 "$base/metrics" >/dev/null
+api "$base/api/v1/server" | jq -e '.srtla.enabled == true'
+[[ "$(curl -sS --max-time 10 -o /dev/null -w '%{http_code}' "$base/api/v1/streams")" == 401 ]]
+[[ "$(curl -sS --max-time 10 -o /dev/null -w '%{http_code}' "$base/stats")" == 404 ]]
+
+stream=$(api -X POST -H 'Content-Type: application/json' -d '{"name":"Container smoke test"}' "$base/api/v1/streams")
+id=$(jq -er '.id' <<< "$stream")
+publisher=$(jq -er '.publisher_key | select(startswith("live_"))' <<< "$stream")
+player=$(jq -er '.player_keys[0] | select(startswith("play_"))' <<< "$stream")
+stream_stats=$(jq -er '.stats_key | select(startswith("sts_"))' <<< "$stream")
+player_stats=$(jq -er --arg player "$player" '.player_stats_keys[$player] | select(startswith("sts_"))' <<< "$stream")
+for key in "$stream_stats" "$player_stats" "$player"; do
+    stats "$key" | jq -e --arg publisher "$publisher" '.schema == "stats.v1" and .publisher == $publisher and .publisher_connected == false'
+done
+curl -fsS --max-time 10 "$base/stats?key=$stream_stats&slsstats" | jq -e '.status == "ok" and .publishers == {}'
+curl -fsS --max-time 10 "$base/stats?key=$stream_stats&openirlstats" | jq -e '.status == "ok" and (has("publisher") | not)'
+rotated=$(api -X POST "$base/api/v1/streams/$id/players/$player/rotate-stats-key" | jq -er '.stats_key')
+[[ "$rotated" != "$player_stats" ]]
+[[ "$(curl -sS --max-time 10 -o /dev/null -w '%{http_code}' "$base/stats?key=$player_stats")" == 404 ]]
+stats "$rotated" | jq -e '.schema == "stats.v1"'
+
+docker stop -t 30 "$container" >/dev/null
+[[ "$(docker inspect -f '{{.State.ExitCode}}' "$container")" == 0 ]]
+docker start "$container" >/dev/null
+ready
+api "$base/api/v1/streams/$id" | jq -e --arg publisher "$publisher" --arg player "$player" '.publisher_key == $publisher and (.player_keys | index($player) != null)'
+stats "$stream_stats" | jq -e '.schema == "stats.v1"'
+stats "$rotated" | jq -e '.schema == "stats.v1"'
+docker stop -t 30 "$container" >/dev/null
+[[ "$(docker inspect -f '{{.State.ExitCode}}' "$container")" == 0 ]]
+echo "Container smoke test passed."

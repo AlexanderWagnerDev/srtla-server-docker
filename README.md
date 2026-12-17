@@ -21,11 +21,18 @@ Start the server with `docker compose up -d`. The optional panel requires the [/
 
 ### Statistics
 
-- **Stats:** `http://ip:8080/stats?key={statskey}`
-- **Health / Metrics:** `http://ip:8080/healthz`, `http://ip:8080/metrics`
-- **API:** `http://ip:8080/api/v1` (OpenAPI: `/api/v1/openapi.json`)
+- **Stats:** `http://ip:8789/stats?key={statskey}`
+- **Health / Metrics:** `http://ip:8789/healthz`, `http://ip:8789/readyz`, `http://ip:8789/metrics`
+- **API:** `http://ip:8789/api/v1`
 
-> **Note:** `{livekey}`, `{playkey}` and `{statskey}` are managed using the `/api/v1/streams` API or the [compatible slspanel beta](https://github.com/AlexanderWagnerDev/slspanel-docker/tree/beta). The stats key is a separate per-stream key, not the player key.
+> **Note:** `{livekey}`, `{playkey}` and `{statskey}` are managed using the `/api/v1/streams` API or the [compatible slspanel beta](https://github.com/AlexanderWagnerDev/slspanel-docker/tree/beta). The default response is `stats.v1`. Each stream and player has a separate stats key (generated with `sts_…`). Player keys also work as stats keys by default (`api.player_key_as_stats_key = true`); disable this if viewers must not learn publisher credentials. Statistics always require a valid key; invalid or missing keys return HTTP 404.
+
+### NOALBS and compatibility formats
+
+- SRT Live Server adapter: `http://ip:8789/stats?key={statskey}&slsstats`, with publisher name `live`.
+- OpenIRL adapter: `http://ip:8789/stats?key={statskey}&openirlstats` (no publisher field).
+
+These are compatibility formats, not a claim of native NOALBS support. Keep stats URLs private. See the [API documentation](https://github.com/AlexanderWagnerDev/sls-srtla/blob/main/docs/API.md) for all endpoints, per-player stats key rotation, per-stream takeover (`0` never, `1` same IP, `2` always), and enforced publisher passphrases (10–79 bytes).
 
 ### Admin API key
 
@@ -33,11 +40,22 @@ Set `SLS_ADMIN_KEY` (at least 24 characters) to choose the admin API key that is
 
 ### Migrating from the SLS image
 
-Mount the existing data directory at `/var/lib/sls`. On the first start the SLS `streams.db` is backed up (`streams.db.bak-<timestamp>`) and imported once; player keys and API keys keep working, publisher ids that are not valid tokens get a new `live_…` key. See the [migration guide](https://github.com/AlexanderWagnerDev/sls-srtla/blob/main/docs/MIGRATION.md).
+Stop the old server and back up the entire existing data directory (including `streams.key` and `streams.hashkey` if present). Mount it at `/var/lib/sls`. On the first start the SLS `streams.db` is backed up (`streams.db.bak-<timestamp>`) and imported once; player keys and API keys keep working, publisher ids that are not valid tokens get a new `live_…` key. See the [migration guide](https://github.com/AlexanderWagnerDev/sls-srtla/blob/main/docs/MIGRATION.md).
 
 ### Configuration
 
-The default configuration is `/etc/sls-srtla/config.toml` (see [`conf/config.toml`](conf/config.toml)). Mount your own file there, or point `SLS_CONFIG` at it; `SLS_ADMIN_KEY` works with a custom file too. Log level: `RUST_LOG` (default `info`).
+The default configuration is `/etc/sls-srtla/config.toml` (see [`conf/config.toml`](conf/config.toml)). Mount your own file there, or point `SLS_CONFIG` at it; `SLS_ADMIN_KEY` works with a custom file too. Log level: `RUST_LOG` (default `info`). If you change the internal HTTP listener, adjust `SLS_HEALTHCHECK_URL` (default `http://127.0.0.1:8080/readyz`) and port mappings. Old custom TOML files must remove `api.require_stats_key` and `limits.takeover`; unknown keys cause exit 78.
+
+### Building from source
+
+CI builds directly from upstream `main` without reusing the source checkout cache. For a fresh local build:
+
+```sh
+docker build --no-cache -t sls-srtla:local .
+bash tests/smoke-test.sh sls-srtla:local
+```
+
+The builder requires Rust 1.95 or newer. The exact upstream commit used by each image is recorded in `/usr/local/share/licenses/sls-srtla/REVISION`. Pushes and pull requests targeting `beta` validate the image; manual runs on `beta` publish only after validation passes.
 
 ## 🔌 Port Configuration
 
@@ -46,7 +64,7 @@ The default configuration is `/etc/sls-srtla/config.toml` (see [`conf/config.tom
 | 4000 | UDP | SRT Playback |
 | 4001 | UDP | SRT Streaming |
 | 5000 | UDP | SRTLA Streaming |
-| 8080 | TCP | Statistics/HTTP |
+| 8080 (host 8789) | TCP | Statistics/HTTP |
 
 ## 📦 Built With
 
@@ -87,11 +105,18 @@ Starte den Server mit `docker compose up -d`. Das optionale Panel benötigt die 
 
 ### Statistiken
 
-- **Stats:** `http://ip:8080/stats?key={statskey}`
-- **Health / Metriken:** `http://ip:8080/healthz`, `http://ip:8080/metrics`
-- **API:** `http://ip:8080/api/v1` (OpenAPI: `/api/v1/openapi.json`)
+- **Stats:** `http://ip:8789/stats?key={statskey}`
+- **Health / Metriken:** `http://ip:8789/healthz`, `http://ip:8789/readyz`, `http://ip:8789/metrics`
+- **API:** `http://ip:8789/api/v1`
 
-> **Hinweis:** `{livekey}`, `{playkey}` und `{statskey}` werden über die `/api/v1/streams`-API oder das [kompatible slspanel-Beta](https://github.com/AlexanderWagnerDev/slspanel-docker/tree/beta) verwaltet. Der Stats-Key ist ein eigener Key pro Stream, nicht der Player-Key.
+> **Hinweis:** `{livekey}`, `{playkey}` und `{statskey}` werden über die `/api/v1/streams`-API oder das [kompatible slspanel-Beta](https://github.com/AlexanderWagnerDev/slspanel-docker/tree/beta) verwaltet. Das Standardformat ist `stats.v1`. Jeder Stream und Player hat einen eigenen Stats-Key (generiert mit `sts_…`). Player-Keys funktionieren standardmäßig ebenfalls als Stats-Keys (`api.player_key_as_stats_key = true`); deaktiviere dies, wenn Zuschauer keine Publisher-Zugangsdaten erfahren sollen. Ungültige oder fehlende Keys ergeben HTTP 404.
+
+### NOALBS und Kompatibilitätsformate
+
+- SRT-Live-Server-Adapter: `http://ip:8789/stats?key={statskey}&slsstats`, mit Publisher-Name `live`.
+- OpenIRL-Adapter: `http://ip:8789/stats?key={statskey}&openirlstats` (kein Publisher-Feld).
+
+Dies sind Kompatibilitätsformate, keine Zusage nativer NOALBS-Unterstützung. Statistik-URLs vertraulich behandeln. Die [API-Dokumentation](https://github.com/AlexanderWagnerDev/sls-srtla/blob/main/docs/API.md) beschreibt alle Endpunkte, die Rotation der Player-Stats-Keys, die Takeover-Policy pro Stream (`0` nie, `1` gleiche IP, `2` immer) und erzwungene Publisher-Passphrasen (10–79 Byte).
 
 ### Admin-API-Key
 
@@ -99,11 +124,22 @@ Mit `SLS_ADMIN_KEY` (mindestens 24 Zeichen) legst du den Admin-API-Key fest, der
 
 ### Migration vom SLS-Image
 
-Das bestehende Datenverzeichnis unter `/var/lib/sls` einhängen. Beim ersten Start wird die SLS-`streams.db` gesichert (`streams.db.bak-<timestamp>`) und einmalig importiert; Player-Keys und API-Keys funktionieren weiter, Publisher-IDs, die keine gültigen Tokens sind, bekommen einen neuen `live_…`-Key. Siehe [Migrationsanleitung](https://github.com/AlexanderWagnerDev/sls-srtla/blob/main/docs/MIGRATION.md).
+Den alten Server stoppen und das gesamte Datenverzeichnis sichern (einschließlich `streams.key` und `streams.hashkey`, falls vorhanden). Das bestehende Datenverzeichnis unter `/var/lib/sls` einhängen. Beim ersten Start wird die SLS-`streams.db` gesichert (`streams.db.bak-<timestamp>`) und einmalig importiert; Player-Keys und API-Keys funktionieren weiter, Publisher-IDs, die keine gültigen Tokens sind, bekommen einen neuen `live_…`-Key. Siehe [Migrationsanleitung](https://github.com/AlexanderWagnerDev/sls-srtla/blob/main/docs/MIGRATION.md).
 
 ### Konfiguration
 
-Die Standardkonfiguration ist `/etc/sls-srtla/config.toml` (siehe [`conf/config.toml`](conf/config.toml)). Eigene Datei dort einhängen oder `SLS_CONFIG` darauf zeigen lassen; `SLS_ADMIN_KEY` funktioniert auch mit einer eigenen Datei. Log-Level: `RUST_LOG` (Standard `info`).
+Die Standardkonfiguration ist `/etc/sls-srtla/config.toml` (siehe [`conf/config.toml`](conf/config.toml)). Eigene Datei dort einhängen oder `SLS_CONFIG` darauf zeigen lassen; `SLS_ADMIN_KEY` funktioniert auch mit einer eigenen Datei. Log-Level: `RUST_LOG` (Standard `info`). Bei geändertem internem HTTP-Listener auch `SLS_HEALTHCHECK_URL` (Standard `http://127.0.0.1:8080/readyz`) und Port-Zuordnungen anpassen. Aus älteren eigenen TOML-Dateien müssen `api.require_stats_key` und `limits.takeover` entfernt werden; unbekannte Optionen führen zu Exit-Code 78.
+
+### Aus dem Quellcode bauen
+
+Die CI baut direkt aus dem Upstream-Branch `main` ohne Wiederverwendung des Checkout-Caches. Für einen frischen lokalen Build:
+
+```sh
+docker build --no-cache -t sls-srtla:local .
+bash tests/smoke-test.sh sls-srtla:local
+```
+
+Der Builder benötigt Rust 1.95 oder neuer. Der genaue Upstream-Commit jedes Images steht in `/usr/local/share/licenses/sls-srtla/REVISION`. Pushes und Pull Requests für `beta` validieren das Image; manuelle Ausführungen auf `beta` veröffentlichen erst nach erfolgreichen Tests.
 
 ## 🔌 Port-Konfiguration
 
@@ -112,7 +148,7 @@ Die Standardkonfiguration ist `/etc/sls-srtla/config.toml` (siehe [`conf/config.
 | 4000 | UDP | SRT Wiedergabe |
 | 4001 | UDP | SRT Streaming |
 | 5000 | UDP | SRTLA Streaming |
-| 8080 | TCP | Statistiken/HTTP |
+| 8080 (Host 8789) | TCP | Statistiken/HTTP |
 
 ## 📦 Basiert auf
 
