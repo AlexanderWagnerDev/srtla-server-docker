@@ -18,7 +18,6 @@ cleanup() {
 trap cleanup EXIT
 
 docker run --rm "$image" --print-config >/dev/null
-docker run --rm "$image" --check
 revision=$(docker run --rm --entrypoint cat "$image" /usr/local/share/licenses/sls-srtla/REVISION)
 [[ "$revision" =~ ^[0-9a-f]{40}$ ]]
 echo "Testing upstream revision $revision"
@@ -27,28 +26,30 @@ docker volume create "$volume" >/dev/null
 docker run -d --name "$container" -p 127.0.0.1::8080 \
     -v "$volume:/var/lib/sls" -e "SLS_ADMIN_KEY=$admin_key" "$image" >/dev/null
 created=1
-base="http://$(docker port "$container" 8080/tcp)"
 ready() {
+    # Docker can assign a different ephemeral host port on every start.
+    base="http://$(docker port "$container" 8080/tcp)"
+    echo "Waiting for HTTP readiness at $base"
     for ((attempt=0; attempt<60; attempt++)); do
-        if curl -fsS --max-time 3 "$base/readyz" >/dev/null 2>&1; then return; fi
+        if curl --noproxy '*' -fsS --max-time 3 "$base/readyz" >/dev/null 2>&1; then return; fi
         if [[ "$(docker inspect -f '{{.State.Running}}' "$container")" != true ]]; then return 1; fi
         sleep 1
     done
-    echo "Server did not become ready" >&2
+    echo "Server did not become ready at $base" >&2
     return 1
 }
 api() {
-    curl -fsS --max-time 10 -H "Authorization: Bearer $admin_key" "$@"
+    curl --noproxy '*' -fsS --max-time 10 -H "Authorization: Bearer $admin_key" "$@"
 }
 stats() {
-    curl -fsS --max-time 10 "$base/stats?key=$1"
+    curl --noproxy '*' -fsS --max-time 10 "$base/stats?key=$1"
 }
 ready
-curl -fsS --max-time 10 "$base/healthz" | jq -e '.status == "ok" and .schema == "stats.v1"'
-curl -fsS --max-time 10 "$base/metrics" >/dev/null
+curl --noproxy '*' -fsS --max-time 10 "$base/healthz" | jq -e '.status == "ok" and .schema == "stats.v1"'
+curl --noproxy '*' -fsS --max-time 10 "$base/metrics" >/dev/null
 api "$base/api/v1/server" | jq -e '.srtla.enabled == true'
-[[ "$(curl -sS --max-time 10 -o /dev/null -w '%{http_code}' "$base/api/v1/streams")" == 401 ]]
-[[ "$(curl -sS --max-time 10 -o /dev/null -w '%{http_code}' "$base/stats")" == 404 ]]
+[[ "$(curl --noproxy '*' -sS --max-time 10 -o /dev/null -w '%{http_code}' "$base/api/v1/streams")" == 401 ]]
+[[ "$(curl --noproxy '*' -sS --max-time 10 -o /dev/null -w '%{http_code}' "$base/stats")" == 404 ]]
 
 stream=$(api -X POST -H 'Content-Type: application/json' -d '{"name":"Container smoke test"}' "$base/api/v1/streams")
 id=$(jq -er '.id' <<< "$stream")
@@ -59,11 +60,11 @@ player_stats=$(jq -er --arg player "$player" '.player_stats_keys[$player] | sele
 for key in "$stream_stats" "$player_stats" "$player"; do
     stats "$key" | jq -e --arg publisher "$publisher" '.schema == "stats.v1" and .publisher == $publisher and .publisher_connected == false'
 done
-curl -fsS --max-time 10 "$base/stats?key=$stream_stats&slsstats" | jq -e '.status == "ok" and .publishers == {}'
-curl -fsS --max-time 10 "$base/stats?key=$stream_stats&openirlstats" | jq -e '.status == "ok" and (has("publisher") | not)'
+curl --noproxy '*' -fsS --max-time 10 "$base/stats?key=$stream_stats&slsstats" | jq -e '.status == "ok" and .publishers == {}'
+curl --noproxy '*' -fsS --max-time 10 "$base/stats?key=$stream_stats&openirlstats" | jq -e '.status == "ok" and (has("publisher") | not)'
 rotated=$(api -X POST "$base/api/v1/streams/$id/players/$player/rotate-stats-key" | jq -er '.stats_key')
 [[ "$rotated" != "$player_stats" ]]
-[[ "$(curl -sS --max-time 10 -o /dev/null -w '%{http_code}' "$base/stats?key=$player_stats")" == 404 ]]
+[[ "$(curl --noproxy '*' -sS --max-time 10 -o /dev/null -w '%{http_code}' "$base/stats?key=$player_stats")" == 404 ]]
 stats "$rotated" | jq -e '.schema == "stats.v1"'
 
 docker stop -t 30 "$container" >/dev/null
@@ -75,4 +76,5 @@ stats "$stream_stats" | jq -e '.schema == "stats.v1"'
 stats "$rotated" | jq -e '.schema == "stats.v1"'
 docker stop -t 30 "$container" >/dev/null
 [[ "$(docker inspect -f '{{.State.ExitCode}}' "$container")" == 0 ]]
+docker run --rm -v "$volume:/var/lib/sls" "$image" --check
 echo "Container smoke test passed."
