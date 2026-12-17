@@ -30,6 +30,15 @@ A Docker container for running an SRTLA server with SRT-Live-Server for low-late
 
 > **Note:** `{livekey}` and `{playkey}` must be configured with [slspanel](https://github.com/AlexanderWagnerDev/slspanel-docker)
 
+### Validation
+
+The separate `Docker Validation` workflow is manual (`workflow_dispatch`) and never publishes images. It builds the legacy image and checks health, the legacy API, both offline stats formats and database persistence. To run locally:
+
+```sh
+docker build --no-cache -t sls-srtla:ci .
+bash tests/smoke-test.sh sls-srtla:ci
+```
+
 ## 🔌 Port Configuration
 
 | Port | Protocol | Description |
@@ -86,6 +95,15 @@ Ein Docker-Container für einen SRTLA-Server mit SRT-Live-Server für Streaming 
 - **Legacy Stats:** `http://ip:8080/stats/{playkey}?legacy=1`
 
 > **Hinweis:** `{livekey}` und `{playkey}` müssen mit [slspanel](https://github.com/AlexanderWagnerDev/slspanel-docker) konfiguriert werden
+
+### Validierung
+
+Der separate Workflow `Docker Validation` wird ausschließlich manuell gestartet und veröffentlicht keine Images. Er baut das bisherige Server-Image und prüft Health, die bisherige API, beide Offline-Statistikformate und Datenbankpersistenz. Lokaler Aufruf:
+
+```sh
+docker build --no-cache -t sls-srtla:ci .
+bash tests/smoke-test.sh sls-srtla:ci
+```
 
 ## 🔌 Port-Konfiguration
 
