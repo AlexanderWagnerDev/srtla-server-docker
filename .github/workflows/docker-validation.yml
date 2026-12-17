@@ -2,6 +2,8 @@ name: Docker Validation
 
 on:
   workflow_dispatch:
+  push:
+    branches: ['**']
 
 jobs:
   validate:

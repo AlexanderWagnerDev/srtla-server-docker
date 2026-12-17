@@ -32,7 +32,7 @@ A Docker container for running an SRTLA server with SRT-Live-Server for low-late
 
 ### Validation
 
-The separate `Docker Validation` workflow is manual (`workflow_dispatch`) and never publishes images. It builds the legacy image and checks health, the legacy API, both offline stats formats and database persistence. To run locally:
+The separate `Docker Validation` workflow runs on every branch push or manually (`workflow_dispatch`) and never publishes images. It builds the legacy image and checks health, the legacy API, both offline stats formats and database persistence. To run locally:
 
 ```sh
 docker build --no-cache -t sls-srtla:ci .
@@ -98,7 +98,7 @@ Ein Docker-Container für einen SRTLA-Server mit SRT-Live-Server für Streaming 
 
 ### Validierung
 
-Der separate Workflow `Docker Validation` wird ausschließlich manuell gestartet und veröffentlicht keine Images. Er baut das bisherige Server-Image und prüft Health, die bisherige API, beide Offline-Statistikformate und Datenbankpersistenz. Lokaler Aufruf:
+Der separate Workflow `Docker Validation` läuft bei jedem Branch-Push oder manuell und veröffentlicht keine Images. Er baut das bisherige Server-Image und prüft Health, die bisherige API, beide Offline-Statistikformate und Datenbankpersistenz. Lokaler Aufruf:
 
 ```sh
 docker build --no-cache -t sls-srtla:ci .
