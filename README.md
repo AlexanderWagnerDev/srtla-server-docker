@@ -55,7 +55,7 @@ docker build --no-cache -t sls-srtla:local .
 bash tests/smoke-test.sh sls-srtla:local
 ```
 
-The builder requires Rust 1.95 or newer. The exact upstream commit used by each image is recorded in `/usr/local/share/licenses/sls-srtla/REVISION`. Both workflows are manual and independent: `Docker Validation` builds a local image and runs smoke tests without publishing; `Docker Multi-Platform Build` builds and publishes the eight architectures. Run validation separately before publishing when desired.
+The builder requires Rust 1.95 or newer. The exact upstream commit used by each image is recorded in `/usr/local/share/licenses/sls-srtla/REVISION`. The workflows are independent: `Docker Validation` runs on every branch push or manually, builds a local image and runs smoke tests without publishing. `Docker Multi-Platform Build` is manual only and builds and publishes the eight architectures.
 
 ## 🔌 Port Configuration
 
@@ -139,7 +139,7 @@ docker build --no-cache -t sls-srtla:local .
 bash tests/smoke-test.sh sls-srtla:local
 ```
 
-Der Builder benötigt Rust 1.95 oder neuer. Der genaue Upstream-Commit jedes Images steht in `/usr/local/share/licenses/sls-srtla/REVISION`. Beide Workflows sind manuell und unabhängig: `Docker Validation` baut ein lokales Image und führt Smoke-Tests ohne Veröffentlichung aus; `Docker Multi-Platform Build` baut und veröffentlicht die acht Architekturen. Bei Bedarf die Validierung separat vor der Veröffentlichung starten.
+Der Builder benötigt Rust 1.95 oder neuer. Der genaue Upstream-Commit jedes Images steht in `/usr/local/share/licenses/sls-srtla/REVISION`. Die Workflows sind unabhängig: `Docker Validation` läuft bei jedem Branch-Push oder manuell, baut ein lokales Image und führt Smoke-Tests ohne Veröffentlichung aus. `Docker Multi-Platform Build` läuft ausschließlich manuell und baut und veröffentlicht die acht Architekturen.
 
 ## 🔌 Port-Konfiguration
 
