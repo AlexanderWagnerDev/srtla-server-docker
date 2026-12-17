@@ -74,6 +74,7 @@ COPY conf/sls.conf /etc/sls/
 COPY conf/supervisord.conf /etc/supervisord.conf
 
 RUN mkdir -p /etc/sls /var/lib/sls /tmp/sls && \
+    chown sls:sls /var/lib/sls /tmp/sls && \
     chmod 755 /etc/sls /var/lib/sls /tmp/sls && \
     chmod 666 /etc/sls/sls.conf
 
