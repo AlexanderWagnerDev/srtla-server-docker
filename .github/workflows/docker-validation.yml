@@ -17,8 +17,8 @@ jobs:
       - name: Validate Compose
         run: docker compose config --quiet
 
-      - name: Build current upstream main
-        run: docker build --no-cache --build-arg SLS_SRTLA_REF=main -t sls-srtla:ci .
+      - name: Build pinned sls-srtla release
+        run: docker build --no-cache -t sls-srtla:ci .
 
       - name: Container smoke test
         run: bash tests/smoke-test.sh sls-srtla:ci

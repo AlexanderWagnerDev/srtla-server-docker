@@ -2,10 +2,6 @@ FROM alexanderwagnerdev/alpine:builder AS sls-builder
 
 # sls-srtla: SRT Live Server with integrated SRTLA, one Rust binary built on
 # unmodified Haivision libsrt (vendored in the source tree).
-ARG SLS_SRTLA_REPO=https://github.com/AlexanderWagnerDev/sls-srtla.git
-# Branch, tag or full SHA-1 commit id. Default builds use upstream main.
-ARG SLS_SRTLA_REF=main
-
 WORKDIR /tmp
 
 RUN apk update && \
@@ -16,9 +12,7 @@ RUN apk update && \
 
 RUN for attempt in 1 2 3; do \
         rm -rf /tmp/sls-srtla; \
-        if git init -q --object-format=sha1 /tmp/sls-srtla && \
-           git -C /tmp/sls-srtla fetch -q --depth 1 "${SLS_SRTLA_REPO}" "${SLS_SRTLA_REF}" && \
-           git -C /tmp/sls-srtla checkout -q FETCH_HEAD; then \
+        if git clone --depth 1 --branch v0.1.0 https://github.com/AlexanderWagnerDev/sls-srtla.git /tmp/sls-srtla; then \
             break; \
         fi; \
         if [ "${attempt}" -eq 3 ]; then \
