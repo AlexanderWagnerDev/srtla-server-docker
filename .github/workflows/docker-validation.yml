@@ -17,7 +17,7 @@ jobs:
       - name: Validate Compose
         run: docker compose config --quiet
 
-      - name: Build legacy server
+      - name: Build pinned sls-srtla release
         run: docker build --no-cache -t sls-srtla:ci .
 
       - name: Container smoke test

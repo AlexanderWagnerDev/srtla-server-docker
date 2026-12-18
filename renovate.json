@@ -15,7 +15,8 @@
   ],
   "packageRules": [
     {
-      "description": "Track OpenIRL SRT revisions rather than plain SRT tags",
+      "description": "Track OpenIRL SRT revisions rather than plain SRT tags (next only)",
+      "matchBaseBranches": ["next"],
       "matchDatasources": [
         "github-tags"
       ],
