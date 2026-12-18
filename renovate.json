@@ -15,6 +15,16 @@
   ],
   "packageRules": [
     {
+      "description": "Track published sls-srtla release tags",
+      "matchDatasources": [
+        "github-releases"
+      ],
+      "matchPackageNames": [
+        "AlexanderWagnerDev/sls-srtla"
+      ],
+      "allowedVersions": "/^v\\d+\\.\\d+\\.\\d+$/"
+    },
+    {
       "description": "Track OpenIRL SRT revisions rather than plain SRT tags (next only)",
       "matchBaseBranches": ["next"],
       "matchDatasources": [
@@ -57,12 +67,24 @@
   "customManagers": [
     {
       "customType": "regex",
-      "description": "Upstream sources cloned at pinned tags in the Dockerfile",
+      "description": "sls-srtla cloned at a pinned GitHub release tag",
       "managerFilePatterns": [
         "/(^|/)Dockerfile[^/]*$/"
       ],
       "matchStrings": [
-        "git clone (?:-b|--depth 1 --branch) (?<currentValue>[^\\s\"]+) https://github\\.com/(?<depName>[^/\\s]+/[^/\\s]+)\\.git"
+        "git clone (?:-b|--depth 1 --branch) (?<currentValue>[^\\s\"]+) https://github\\.com/(?<depName>AlexanderWagnerDev/sls-srtla)\\.git"
+      ],
+      "datasourceTemplate": "github-releases",
+      "versioningTemplate": "semver-coerced"
+    },
+    {
+      "customType": "regex",
+      "description": "Legacy source tags used by the next branch",
+      "managerFilePatterns": [
+        "/(^|/)Dockerfile[^/]*$/"
+      ],
+      "matchStrings": [
+        "git clone (?:-b|--depth 1 --branch) (?<currentValue>[^\\s\"]+) https://github\\.com/(?<depName>yhirose/cpp-httplib|OpenIRL/(?:srt|srt-live-server))\\.git"
       ],
       "datasourceTemplate": "github-tags",
       "versioningTemplate": "semver-coerced"
