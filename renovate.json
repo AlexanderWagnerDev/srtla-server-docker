@@ -62,6 +62,19 @@
       "matchDatasources": ["docker"],
       "matchPackageNames": ["alexanderwagnerdev/slspanel", "alexanderwagnerdev/srtla-server"],
       "allowedVersions": "/^own$/"
+    },
+    {
+      "description": "Own and OpenRTMP packages: no cooldown, raise PRs on every base branch as soon as a release exists",
+      "matchPackageNames": [
+        "AlexanderWagnerDev/**",
+        "OpenRTMP/**",
+        "ghcr.io/alexanderwagnerdev/**",
+        "ghcr.io/openrtmp/**",
+        "registry.irl4-gwlxm.de:5000/**"
+      ],
+      "minimumReleaseAge": "0 days",
+      "minimumReleaseAgeBehaviour": "timestamp-optional",
+      "prCreation": "immediate"
     }
   ],
   "customManagers": [
