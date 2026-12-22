@@ -12,7 +12,7 @@ RUN apk update && \
 
 RUN for attempt in 1 2 3; do \
         rm -rf /tmp/sls-srtla; \
-        if git clone --depth 1 --branch v0.1.2 https://github.com/AlexanderWagnerDev/sls-srtla.git /tmp/sls-srtla; then \
+        if git clone --depth 1 --branch v0.1.3 https://github.com/AlexanderWagnerDev/sls-srtla.git /tmp/sls-srtla; then \
             break; \
         fi; \
         if [ "${attempt}" -eq 3 ]; then \
