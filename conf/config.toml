@@ -31,7 +31,7 @@ payload_size = 1316
 
 # Expected maximum bitrate used for SRT buffer sizing.
 # This is not a hard bitrate limit.
-max_bitrate_kbps = 20000
+max_bitrate_kbps = 50000
 
 # Time without peer traffic before the SRT connection is closed.
 peer_idle_timeout_ms = 15000
