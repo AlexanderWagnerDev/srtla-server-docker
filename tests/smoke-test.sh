@@ -58,7 +58,8 @@ player=$(jq -er '.player_keys[0] | select(startswith("play_"))' <<< "$stream")
 stream_stats=$(jq -er '.stats_key | select(startswith("sts_"))' <<< "$stream")
 player_stats=$(jq -er --arg player "$player" '.player_stats_keys[$player] | select(startswith("sts_"))' <<< "$stream")
 for key in "$stream_stats" "$player_stats" "$player"; do
-    stats "$key" | jq -e --arg publisher "$publisher" '.schema == "stats.v1" and .publisher == $publisher and .publisher_connected == false'
+    # Stats must never reveal the publisher key or the internal stream id.
+    stats "$key" | jq -e --arg publisher "$publisher" --arg id "$id" '.schema == "stats.v1" and .publisher_connected == false and (has("publisher") | not) and (has("stream_id") | not) and ([.. | strings] | (index($publisher) == null and index($id) == null))'
 done
 curl --noproxy '*' -fsS --max-time 10 "$base/stats?key=$stream_stats&slsstats" | jq -e '.status == "ok" and .publishers == {}'
 curl --noproxy '*' -fsS --max-time 10 "$base/stats?key=$stream_stats&openirlstats" | jq -e '.status == "ok" and (has("publisher") | not)'
