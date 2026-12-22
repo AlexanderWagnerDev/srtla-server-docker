@@ -32,7 +32,7 @@ Start the server with `docker compose up -d`. The optional [management panel](ht
 - SRT Live Server adapter: `http://ip:8789/stats?key={statskey}&slsstats`, with publisher name `live`.
 - OpenIRL adapter: `http://ip:8789/stats?key={statskey}&openirlstats` (no publisher field).
 
-These are compatibility formats, not a claim of native NOALBS support. Keep stats URLs private. See the [API documentation](https://github.com/AlexanderWagnerDev/sls-srtla/blob/v0.1.2/docs/API.md) for all endpoints, per-player stats key rotation, per-stream takeover (`0` never, `1` same IP, `2` always), and enforced publisher passphrases (10–79 bytes).
+These are compatibility formats, not a claim of native NOALBS support. Keep stats URLs private. See the [API documentation](https://github.com/AlexanderWagnerDev/sls-srtla/blob/v0.1.3/docs/API.md) for all endpoints, per-player stats key rotation, per-stream takeover (`0` never, `1` same IP, `2` always), and enforced publisher passphrases (10–79 bytes).
 
 ### Admin API key
 
@@ -40,7 +40,7 @@ Set `SLS_ADMIN_KEY` (at least 24 characters) to choose the admin API key that is
 
 ### Migrating from the SLS image
 
-Stop the old server and back up the entire existing data directory (including `streams.key` and `streams.hashkey` if present). Mount it at `/var/lib/sls`. On the first start the SLS `streams.db` is backed up (`streams.db.bak-<timestamp>`) and imported once; player keys and API keys keep working, publisher ids that are not valid tokens get a new `live_…` key. See the [migration guide](https://github.com/AlexanderWagnerDev/sls-srtla/blob/v0.1.2/docs/MIGRATION.md).
+Stop the old server and back up the entire existing data directory (including `streams.key` and `streams.hashkey` if present). Mount it at `/var/lib/sls`. On the first start the SLS `streams.db` is backed up (`streams.db.bak-<timestamp>`) and imported once; player keys and API keys keep working, publisher ids that are not valid tokens get a new `live_…` key. See the [migration guide](https://github.com/AlexanderWagnerDev/sls-srtla/blob/v0.1.3/docs/MIGRATION.md).
 
 ### Configuration
 
@@ -48,7 +48,7 @@ The default configuration is `/etc/sls-srtla/config.toml` (see [`conf/config.tom
 
 ### Building from source
 
-CI builds from the release tag pinned in the Dockerfile (currently `v0.1.2`) using a shallow `git clone`, without reusing the source checkout cache. For a fresh local build:
+CI builds from the release tag pinned in the Dockerfile (currently `v0.1.3`) using a shallow `git clone`, without reusing the source checkout cache. For a fresh local build:
 
 ```sh
 docker build --no-cache -t sls-srtla:local .
@@ -116,7 +116,7 @@ Starte den Server mit `docker compose up -d`. Das optionale [Verwaltungs-Panel](
 - SRT-Live-Server-Adapter: `http://ip:8789/stats?key={statskey}&slsstats`, mit Publisher-Name `live`.
 - OpenIRL-Adapter: `http://ip:8789/stats?key={statskey}&openirlstats` (kein Publisher-Feld).
 
-Dies sind Kompatibilitätsformate, keine Zusage nativer NOALBS-Unterstützung. Statistik-URLs vertraulich behandeln. Die [API-Dokumentation](https://github.com/AlexanderWagnerDev/sls-srtla/blob/v0.1.2/docs/API.md) beschreibt alle Endpunkte, die Rotation der Player-Stats-Keys, die Takeover-Policy pro Stream (`0` nie, `1` gleiche IP, `2` immer) und erzwungene Publisher-Passphrasen (10–79 Byte).
+Dies sind Kompatibilitätsformate, keine Zusage nativer NOALBS-Unterstützung. Statistik-URLs vertraulich behandeln. Die [API-Dokumentation](https://github.com/AlexanderWagnerDev/sls-srtla/blob/v0.1.3/docs/API.md) beschreibt alle Endpunkte, die Rotation der Player-Stats-Keys, die Takeover-Policy pro Stream (`0` nie, `1` gleiche IP, `2` immer) und erzwungene Publisher-Passphrasen (10–79 Byte).
 
 ### Admin-API-Key
 
@@ -124,7 +124,7 @@ Mit `SLS_ADMIN_KEY` (mindestens 24 Zeichen) legst du den Admin-API-Key fest, der
 
 ### Migration vom SLS-Image
 
-Den alten Server stoppen und das gesamte Datenverzeichnis sichern (einschließlich `streams.key` und `streams.hashkey`, falls vorhanden). Das bestehende Datenverzeichnis unter `/var/lib/sls` einhängen. Beim ersten Start wird die SLS-`streams.db` gesichert (`streams.db.bak-<timestamp>`) und einmalig importiert; Player-Keys und API-Keys funktionieren weiter, Publisher-IDs, die keine gültigen Tokens sind, bekommen einen neuen `live_…`-Key. Siehe [Migrationsanleitung](https://github.com/AlexanderWagnerDev/sls-srtla/blob/v0.1.2/docs/MIGRATION.md).
+Den alten Server stoppen und das gesamte Datenverzeichnis sichern (einschließlich `streams.key` und `streams.hashkey`, falls vorhanden). Das bestehende Datenverzeichnis unter `/var/lib/sls` einhängen. Beim ersten Start wird die SLS-`streams.db` gesichert (`streams.db.bak-<timestamp>`) und einmalig importiert; Player-Keys und API-Keys funktionieren weiter, Publisher-IDs, die keine gültigen Tokens sind, bekommen einen neuen `live_…`-Key. Siehe [Migrationsanleitung](https://github.com/AlexanderWagnerDev/sls-srtla/blob/v0.1.3/docs/MIGRATION.md).
 
 ### Konfiguration
 
@@ -132,7 +132,7 @@ Die Standardkonfiguration ist `/etc/sls-srtla/config.toml` (siehe [`conf/config.
 
 ### Aus dem Quellcode bauen
 
-Die CI baut per flachem `git clone` aus dem im Dockerfile festgelegten Release-Tag (aktuell `v0.1.2`), ohne Wiederverwendung des Checkout-Caches. Für einen frischen lokalen Build:
+Die CI baut per flachem `git clone` aus dem im Dockerfile festgelegten Release-Tag (aktuell `v0.1.3`), ohne Wiederverwendung des Checkout-Caches. Für einen frischen lokalen Build:
 
 ```sh
 docker build --no-cache -t sls-srtla:local .

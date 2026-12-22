@@ -1,6 +1,6 @@
 
 # sls-srtla configuration for the srtla-server container.
-# Reference: https://github.com/AlexanderWagnerDev/sls-srtla/blob/v0.1.2/docs/CONFIGURATION.md
+# Reference: https://github.com/AlexanderWagnerDev/sls-srtla/blob/v0.1.3/docs/CONFIGURATION.md
 # Unknown keys are rejected at startup. Durations: "500ms", "10s", "2m".
 # Logging is controlled with the RUST_LOG environment variable (default: info).
 #
