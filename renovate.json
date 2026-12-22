@@ -1,8 +1,38 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
   "extends": [
-    "github>OpenRTMP/.github:renovate-preset"
+    "config:recommended",
+    "helpers:pinGitHubActionDigests"
   ],
+  "ignorePresets": [
+    "group:monorepos",
+    "group:recommended"
+  ],
+  "dependencyDashboard": {
+    "enabled": true
+  },
+  "dependencyDashboardApproval": false,
+  "vulnerabilityAlerts": {
+    "enabled": true,
+    "vulnerabilityFixStrategy": "lowest"
+  },
+  "osvVulnerabilityAlerts": true,
+  "minimumReleaseAge": "3 days",
+  "minimumReleaseAgeBehaviour": "timestamp-required",
+  "internalChecksFilter": "strict",
+  "internalChecksAsSuccess": false,
+  "ignoreTests": false,
+  "separateMinorPatch": true,
+  "automerge": false,
+  "automergeType": "pr",
+  "platformAutomerge": false,
+  "prCreation": "immediate",
+  "prHourlyLimit": 0,
+  "lockFileMaintenance": {
+    "enabled": true,
+    "minimumReleaseAge": null,
+    "automerge": false
+  },
   "baseBranchPatterns": [
     "$default",
     "beta",
@@ -14,6 +44,44 @@
     "/^feature\\//"
   ],
   "packageRules": [
+    {
+      "description": "Major updates: 7-day cooldown, never automerge",
+      "matchUpdateTypes": [
+        "major"
+      ],
+      "minimumReleaseAge": "7 days",
+      "automerge": false
+    },
+    {
+      "description": "Digest updates: manual; raise them even without a release timestamp (no automerge either way)",
+      "matchUpdateTypes": [
+        "digest",
+        "pinDigest"
+      ],
+      "minimumReleaseAgeBehaviour": "timestamp-optional",
+      "automerge": false
+    },
+    {
+      "description": "Initial pinning: manual review",
+      "matchUpdateTypes": [
+        "pin"
+      ],
+      "automerge": false
+    },
+    {
+      "description": "Pre-1.0 packages: no automerge, breaking changes are possible in minor and patch",
+      "matchUpdateTypes": [
+        "minor",
+        "patch"
+      ],
+      "matchCurrentVersion": "/^[\\^~=<>v ]*0\\./",
+      "automerge": false
+    },
+    {
+      "description": "Prerelease versions: no automerge",
+      "matchCurrentVersion": "/(^|[-.+])(alpha|beta|rc|pre|preview|dev|snapshot|nightly)\\d*([-.+]|$)/",
+      "automerge": false
+    },
     {
       "description": "Track published sls-srtla release tags",
       "matchDatasources": [
