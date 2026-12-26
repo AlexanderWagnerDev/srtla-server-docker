@@ -157,3 +157,8 @@ bitrate_action = "warn"
 
 # Publisher takeover is configured per stream through /api/v1/streams.
 # 0 = never, 1 = same source IP (default), 2 = always.
+
+# Future option; the pinned SLS-SRTLA release does not support it yet.
+# Disabled by default. Toggling may require a container/server restart.
+# [compatibility]
+# legacy_publisher_aliases = false
