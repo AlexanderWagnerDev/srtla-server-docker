@@ -46,6 +46,8 @@ Stop the old server and back up the entire existing data directory (including `s
 
 The default configuration is `/etc/sls-srtla/config.toml` (see [`conf/config.toml`](conf/config.toml)). Mount your own file there, or point `SLS_CONFIG` at it; `SLS_ADMIN_KEY` works with a custom file too. Log level: `RUST_LOG` (default `info`). If you change the internal HTTP listener, adjust `SLS_HEALTHCHECK_URL` (default `http://127.0.0.1:8080/readyz`) and port mappings. Old custom TOML files must remove `api.require_stats_key` and `limits.takeover`; unknown keys cause exit 78.
 
+For a future supporting SLS-SRTLA release, `compatibility.legacy_publisher_aliases` will default to `false`, keeping legacy publisher aliases disabled. The currently pinned release does not support it, so the bundled TOML documents it only as comments; do not enable it yet. Toggling it after upgrading may require a container/server restart.
+
 ### Building from source
 
 CI builds from the release tag pinned in the Dockerfile (currently `v0.1.2`) using a shallow `git clone`, without reusing the source checkout cache. For a fresh local build:
@@ -129,6 +131,8 @@ Den alten Server stoppen und das gesamte Datenverzeichnis sichern (einschließli
 ### Konfiguration
 
 Die Standardkonfiguration ist `/etc/sls-srtla/config.toml` (siehe [`conf/config.toml`](conf/config.toml)). Eigene Datei dort einhängen oder `SLS_CONFIG` darauf zeigen lassen; `SLS_ADMIN_KEY` funktioniert auch mit einer eigenen Datei. Log-Level: `RUST_LOG` (Standard `info`). Bei geändertem internem HTTP-Listener auch `SLS_HEALTHCHECK_URL` (Standard `http://127.0.0.1:8080/readyz`) und Port-Zuordnungen anpassen. Aus älteren eigenen TOML-Dateien müssen `api.require_stats_key` und `limits.takeover` entfernt werden; unbekannte Optionen führen zu Exit-Code 78.
+
+In einer künftigen unterstützenden SLS-SRTLA-Version wird `compatibility.legacy_publisher_aliases` standardmäßig `false` sein, sodass Legacy-Publisher-Aliase deaktiviert bleiben. Die aktuell angepinnte Version unterstützt diese Einstellung noch nicht. Die mitgelieferte TOML dokumentiert sie daher nur in Kommentaren; noch nicht aktivieren. Nach einem Upgrade kann das Umschalten einen Neustart des Containers/Servers erfordern.
 
 ### Aus dem Quellcode bauen
 
