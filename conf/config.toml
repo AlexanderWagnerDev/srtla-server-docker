@@ -1,6 +1,6 @@
 
 # sls-srtla configuration for the srtla-server container.
-# Reference: https://github.com/AlexanderWagnerDev/sls-srtla/blob/v0.1.2/docs/CONFIGURATION.md
+# Reference: https://github.com/AlexanderWagnerDev/sls-srtla/blob/v0.1.5/docs/CONFIGURATION.md
 # Unknown keys are rejected at startup. Durations: "500ms", "10s", "2m".
 # Logging is controlled with the RUST_LOG environment variable (default: info).
 #
@@ -158,12 +158,12 @@ bitrate_action = "warn"
 # Publisher takeover is configured per stream through /api/v1/streams.
 # 0 = never, 1 = same source IP (default), 2 = always.
 
-# Future options; the pinned SLS-SRTLA release does not support them yet.
-# Disabled by default. Changing either may require a container/server restart.
-# [compatibility]
-# legacy_publisher_aliases = false
-# Optional unauthenticated legacy stats routes: "disabled" (default), "legacy_sls_1_5"
-# (GET /stats/{player_id}) or "legacy_sls_1_0" (GET /stats/{publisher_id}). These
-# expose stream statistics without a key; keep the port firewalled and prefer
-# the modern /stats?key=... routes.
-# legacy_stats_mode = "disabled"
+# Compatibility with SLS/OpenIRL senders and stats clients; off by default.
+# Restart the container after a change.
+[compatibility]
+# true: accept old path-based publisher ids that are stored as aliases.
+legacy_publisher_aliases = false
+# "disabled", "legacy_sls_1_5" (GET /stats/{player_id}) or "legacy_sls_1_0"
+# (GET /stats/{publisher_id}). These routes need no key: keep the port firewalled
+# and prefer /stats?key=...
+legacy_stats_mode = "disabled"
