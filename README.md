@@ -46,7 +46,37 @@ Stop the old server and back up the entire existing data directory (including `s
 
 The default configuration is `/etc/sls-srtla/config.toml` (see [`conf/config.toml`](conf/config.toml)). Mount your own file there, or point `SLS_CONFIG` at it; `SLS_ADMIN_KEY` works with a custom file too. Log level: `RUST_LOG` (default `info`). If you change the internal HTTP listener, adjust `SLS_HEALTHCHECK_URL` (default `http://127.0.0.1:8080/readyz`) and port mappings. Old custom TOML files must remove `api.require_stats_key` and `limits.takeover`; unknown keys cause exit 78.
 
-Old SLS/OpenIRL senders and stats clients can keep their path-based ids: set `compatibility.legacy_publisher_aliases = true` to accept old publisher ids, and `compatibility.legacy_stats_mode` to `"legacy_sls_1_5"` or `"legacy_sls_1_0"` for the old `/stats/{id}` routes. Both are off by default and need a container restart. Set them **before** the first start with an SLS database, so the import stores the old ids as aliases; for a database that is already imported, add the aliases in the panel or through the API. The old stats routes need no key, so keep the port firewalled and prefer `/stats?key=...`.
+#### Keep old publisher keys and stats addresses
+
+Old SLS/OpenIRL senders can keep publisher keys with a slash, such as `live/stream1`. Put this into `.env` next to `docker-compose.yml` and run `docker compose up -d`:
+
+```sh
+SLS_LEGACY_PUBLISHER_ALIASES=true
+```
+
+| Variable | Values | Meaning |
+|---|---|---|
+| `SLS_LEGACY_PUBLISHER_ALIASES` | `true`, `false` | Accept old publisher keys that are stored as aliases |
+| `SLS_LEGACY_STATS_MODE` | `disabled`, `legacy_sls_1_5`, `legacy_sls_1_0` | Serve the old `/stats/{id}` addresses |
+
+Both are off by default. If set, they override `[compatibility]` in the configuration file. Set them **before** the first start with an old SLS database, so the import keeps the old keys; for a database that is already imported, add the old keys in the panel or through the API. The old stats addresses need no key, so keep the port firewalled and prefer `/stats?key=...`.
+
+#### Use your own configuration file
+
+Everything else is set in the configuration file:
+
+1. Copy [`conf/config.toml`](conf/config.toml) next to your `docker-compose.yml` and edit it. The server reads it as an unprivileged user, so it must be readable (`chmod 644 config.toml`).
+2. Mount it:
+
+```yaml
+    volumes:
+      - ./data:/var/lib/sls
+      - ./config.toml:/etc/sls-srtla/config.toml:ro
+```
+
+3. Check it, then restart: `docker compose run --rm srtla-server --print-config`, `docker compose up -d --force-recreate srtla-server`.
+
+With `docker run`, add `-v /path/to/config.toml:/etc/sls-srtla/config.toml:ro`. Your file replaces the bundled one completely, so compare it with `conf/config.toml` after an update.
 
 ### Building from source
 
@@ -132,7 +162,37 @@ Den alten Server stoppen und das gesamte Datenverzeichnis sichern (einschließli
 
 Die Standardkonfiguration ist `/etc/sls-srtla/config.toml` (siehe [`conf/config.toml`](conf/config.toml)). Eigene Datei dort einhängen oder `SLS_CONFIG` darauf zeigen lassen; `SLS_ADMIN_KEY` funktioniert auch mit einer eigenen Datei. Log-Level: `RUST_LOG` (Standard `info`). Bei geändertem internem HTTP-Listener auch `SLS_HEALTHCHECK_URL` (Standard `http://127.0.0.1:8080/readyz`) und Port-Zuordnungen anpassen. Aus älteren eigenen TOML-Dateien müssen `api.require_stats_key` und `limits.takeover` entfernt werden; unbekannte Optionen führen zu Exit-Code 78.
 
-Alte SLS-/OpenIRL-Sender und Statistik-Clients können ihre pfadbasierten IDs behalten: `compatibility.legacy_publisher_aliases = true` akzeptiert alte Publisher-IDs, `compatibility.legacy_stats_mode` mit `"legacy_sls_1_5"` oder `"legacy_sls_1_0"` aktiviert die alten Routen `/stats/{id}`. Beides ist standardmäßig aus und braucht einen Neustart des Containers. **Vor** dem ersten Start mit einer SLS-Datenbank setzen, damit der Import die alten IDs als Aliase speichert; bei einer bereits importierten Datenbank die Aliase im Panel oder über die API anlegen. Die alten Statistik-Routen brauchen keinen Key: Port per Firewall schützen und `/stats?key=...` bevorzugen.
+#### Alte Publisher-Keys und Statistik-Adressen behalten
+
+Alte SLS-/OpenIRL-Sender können Publisher-Keys mit Schrägstrich wie `live/stream1` behalten. Das hier in die `.env` neben der `docker-compose.yml` schreiben und `docker compose up -d` ausführen:
+
+```sh
+SLS_LEGACY_PUBLISHER_ALIASES=true
+```
+
+| Variable | Werte | Bedeutung |
+|---|---|---|
+| `SLS_LEGACY_PUBLISHER_ALIASES` | `true`, `false` | Alte Publisher-Keys annehmen, die als Alias gespeichert sind |
+| `SLS_LEGACY_STATS_MODE` | `disabled`, `legacy_sls_1_5`, `legacy_sls_1_0` | Die alten Adressen `/stats/{id}` bereitstellen |
+
+Beides ist standardmäßig aus. Gesetzte Werte haben Vorrang vor `[compatibility]` in der Konfigurationsdatei. **Vor** dem ersten Start mit einer alten SLS-Datenbank setzen, damit der Import die alten Keys übernimmt; bei einer bereits importierten Datenbank die alten Keys im Panel oder über die API anlegen. Die alten Statistik-Adressen brauchen keinen Key, deshalb den Port per Firewall schützen und `/stats?key=...` bevorzugen.
+
+#### Eigene Konfigurationsdatei verwenden
+
+Alles andere steht in der Konfigurationsdatei:
+
+1. [`conf/config.toml`](conf/config.toml) neben die `docker-compose.yml` kopieren und anpassen. Der Server liest sie ohne Root-Rechte, sie muss also lesbar sein (`chmod 644 config.toml`).
+2. Einhängen:
+
+```yaml
+    volumes:
+      - ./data:/var/lib/sls
+      - ./config.toml:/etc/sls-srtla/config.toml:ro
+```
+
+3. Prüfen und neu starten: `docker compose run --rm srtla-server --print-config`, `docker compose up -d --force-recreate srtla-server`.
+
+Bei `docker run` `-v /pfad/zu/config.toml:/etc/sls-srtla/config.toml:ro` ergänzen. Die eigene Datei ersetzt die mitgelieferte vollständig, deshalb nach einem Update mit `conf/config.toml` vergleichen.
 
 ### Aus dem Quellcode bauen
 

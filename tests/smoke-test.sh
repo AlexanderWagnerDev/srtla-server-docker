@@ -104,4 +104,31 @@ api -X POST -H 'Content-Type: application/json' -d '{"alias":"srt-handy/live_smo
 docker stop -t 30 "$container" >/dev/null
 [[ "$(docker inspect -f '{{.State.ExitCode}}' "$container")" == 0 ]]
 docker run --rm -v "$volume:/var/lib/sls" "$image" --check
+
+# The same options from the environment, with and without the admin key.
+settings() {
+    docker run --rm "$@" "$image" --print-config | grep -E '^legacy_(publisher_aliases|stats_mode) = '
+}
+wanted=$'legacy_publisher_aliases = true\nlegacy_stats_mode = "legacy_sls_1_0"'
+options=(-e SLS_LEGACY_PUBLISHER_ALIASES=true -e SLS_LEGACY_STATS_MODE=legacy_sls_1_0)
+[[ "$(settings "${options[@]}")" == "$wanted" ]]
+[[ "$(settings "${options[@]}" -e "SLS_ADMIN_KEY=$admin_key")" == "$wanted" ]]
+# They win over a mounted file; empty values leave it alone.
+mount=(-v "$config:/etc/sls-srtla/config.toml:ro")
+[[ "$(settings "${mount[@]}" -e SLS_LEGACY_PUBLISHER_ALIASES=false)" \
+    == $'legacy_publisher_aliases = false\nlegacy_stats_mode = "legacy_sls_1_5"' ]]
+[[ "$(settings "${mount[@]}" -e SLS_LEGACY_PUBLISHER_ALIASES= -e SLS_LEGACY_STATS_MODE=)" \
+    == $'legacy_publisher_aliases = true\nlegacy_stats_mode = "legacy_sls_1_5"' ]]
+for bad in SLS_LEGACY_PUBLISHER_ALIASES=yes SLS_LEGACY_STATS_MODE=1.5; do
+    status=0
+    docker run --rm -e "$bad" "$image" --print-config >/dev/null 2>&1 || status=$?
+    [[ "$status" == 78 ]]
+done
+docker rm "$container" >/dev/null
+docker run -d --name "$container" -p 127.0.0.1::8080 -v "$volume:/var/lib/sls" \
+    "${options[@]}" "$image" >/dev/null
+ready
+api "$base/api/v1/server" | jq -e '.capabilities.legacy_publisher_aliases.enabled == true and .capabilities.legacy_stats.mode == "legacy_sls_1_0"'
+docker stop -t 30 "$container" >/dev/null
+[[ "$(docker inspect -f '{{.State.ExitCode}}' "$container")" == 0 ]]
 echo "Container smoke test passed."
