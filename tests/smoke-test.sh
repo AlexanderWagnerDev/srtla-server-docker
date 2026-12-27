@@ -7,6 +7,7 @@ volume="sls-srtla-smoke-$$"
 # Test-only credential, never a production secret.
 admin_key="ak_smoke_test_only_0123456789abcdef"
 created=0
+config=$(mktemp)
 cleanup() {
     local status=$?
     if (( created )); then
@@ -14,6 +15,7 @@ cleanup() {
         docker rm -f "$container" >/dev/null 2>&1 || true
     fi
     docker volume rm "$volume" >/dev/null 2>&1 || true
+    rm -f "$config"
 }
 trap cleanup EXIT
 
@@ -68,6 +70,13 @@ rotated=$(api -X POST "$base/api/v1/streams/$id/players/$player/rotate-stats-key
 [[ "$(curl --noproxy '*' -sS --max-time 10 -o /dev/null -w '%{http_code}' "$base/stats?key=$player_stats")" == 404 ]]
 stats "$rotated" | jq -e '.schema == "stats.v1"'
 
+# The compatibility options are off in the bundled configuration.
+legacy_stats() {
+    curl --noproxy '*' -sS --max-time 10 -o /dev/null -w '%{http_code}' "$base/stats/$1"
+}
+api "$base/api/v1/server" | jq -e '.capabilities.legacy_publisher_aliases.enabled == false'
+[[ "$(legacy_stats "$player")" == 404 ]]
+
 docker stop -t 30 "$container" >/dev/null
 [[ "$(docker inspect -f '{{.State.ExitCode}}' "$container")" == 0 ]]
 docker start "$container" >/dev/null
@@ -75,6 +84,23 @@ ready
 api "$base/api/v1/streams/$id" | jq -e --arg publisher "$publisher" --arg player "$player" '.publisher_key == $publisher and (.player_keys | index($player) != null)'
 stats "$stream_stats" | jq -e '.schema == "stats.v1"'
 stats "$rotated" | jq -e '.schema == "stats.v1"'
+docker stop -t 30 "$container" >/dev/null
+[[ "$(docker inspect -f '{{.State.ExitCode}}' "$container")" == 0 ]]
+
+# The same volume again with the compatibility options on.
+docker run --rm "$image" --print-config \
+    | sed -e 's/^legacy_publisher_aliases = .*/legacy_publisher_aliases = true/' \
+          -e 's/^legacy_stats_mode = .*/legacy_stats_mode = "legacy_sls_1_5"/' > "$config"
+chmod 644 "$config"
+docker rm "$container" >/dev/null
+docker run -d --name "$container" -p 127.0.0.1::8080 -v "$volume:/var/lib/sls" \
+    -v "$config:/etc/sls-srtla/config.toml:ro" "$image" >/dev/null
+ready
+api "$base/api/v1/server" | jq -e '.capabilities.legacy_publisher_aliases.enabled == true'
+api -X POST -H 'Content-Type: application/json' -d '{"alias":"srt-handy/live_smoke_test"}' \
+    "$base/api/v1/streams/$id/publisher-aliases" >/dev/null
+[[ "$(legacy_stats "$player")" == 200 ]]
+[[ "$(legacy_stats unknown_player)" == 404 ]]
 docker stop -t 30 "$container" >/dev/null
 [[ "$(docker inspect -f '{{.State.ExitCode}}' "$container")" == 0 ]]
 docker run --rm -v "$volume:/var/lib/sls" "$image" --check
