@@ -13,8 +13,15 @@ services:
       # Admin API key created on the first start (at least 24 characters).
       # An imported SLS streams.db keeps its existing API keys instead.
       - SLS_ADMIN_KEY=${SLS_ADMIN_KEY:-}
+      # true: keep old publisher keys with a slash (live/stream1). Set it before
+      # the first start with an old database.
+      - SLS_LEGACY_PUBLISHER_ALIASES=${SLS_LEGACY_PUBLISHER_ALIASES:-}
+      # legacy_sls_1_5 or legacy_sls_1_0: old /stats/... addresses, without a key.
+      - SLS_LEGACY_STATS_MODE=${SLS_LEGACY_STATS_MODE:-}
     volumes:
       - ./data:/var/lib/sls
+      # Optional own configuration, see "Configuration" in the README.
+      # - ./config.toml:/etc/sls-srtla/config.toml:ro
 
   slspanel:
     # Optional management panel; requires /api/v1 support.
