@@ -1,6 +1,6 @@
 #!/bin/sh
 # Entrypoint for the srtla-server image: prepares the data volume and the
-# optional admin key, then runs sls-srtla as the unprivileged sls user.
+# environment settings, then runs sls-srtla as the unprivileged sls user.
 set -eu
 
 # Pass leading flags to sls-srtla.
@@ -11,7 +11,30 @@ fi
 if [ "$1" != "sls-srtla" ]; then
     exec "$@"
 fi
+
+# The compatibility options without a custom configuration file; empty is unset.
+legacy_aliases=${SLS_LEGACY_PUBLISHER_ALIASES:-}
+legacy_stats=${SLS_LEGACY_STATS_MODE:-}
+case "$legacy_aliases" in
+    ''|true|false) ;;
+    *)
+        echo "entrypoint: SLS_LEGACY_PUBLISHER_ALIASES must be true or false" >&2
+        exit 78
+        ;;
+esac
+case "$legacy_stats" in
+    ''|disabled|legacy_sls_1_5|legacy_sls_1_0) ;;
+    *)
+        echo "entrypoint: SLS_LEGACY_STATS_MODE must be disabled, legacy_sls_1_5 or legacy_sls_1_0" >&2
+        exit 78
+        ;;
+esac
+
 if [ "$(id -u)" != "0" ]; then
+    if [ -n "$legacy_aliases$legacy_stats" ]; then
+        echo "entrypoint: SLS_LEGACY_* requires the root entrypoint; use [compatibility] in the config for non-root runs" >&2
+        exit 78
+    fi
     if [ -n "${SLS_ADMIN_KEY:-}" ]; then
         echo "entrypoint: SLS_ADMIN_KEY requires the root entrypoint; use database.admin_key_file for non-root runs" >&2
         exit 78
@@ -25,16 +48,17 @@ mkdir -p "$data_dir"
 find "$data_dir" \! -user sls -exec chown sls:sls {} +
 
 # Seed the admin API key only when the database holds no API key yet.
-if [ -n "${SLS_ADMIN_KEY:-}" ]; then
-    if [ "${#SLS_ADMIN_KEY}" -lt 24 ]; then
-        echo "entrypoint: SLS_ADMIN_KEY must be at least 24 characters" >&2
-        exit 78
-    fi
+if [ -n "${SLS_ADMIN_KEY:-}" ] && [ "${#SLS_ADMIN_KEY}" -lt 24 ]; then
+    echo "entrypoint: SLS_ADMIN_KEY must be at least 24 characters" >&2
+    exit 78
+fi
+
+if [ -n "${SLS_ADMIN_KEY:-}$legacy_aliases$legacy_stats" ]; then
     # A CLI config path would override SLS_CONFIG and bypass the generated file.
     for arg in "$@"; do
         case "$arg" in
             -c*|--config|--config=*)
-                echo "entrypoint: with SLS_ADMIN_KEY, select the config via SLS_CONFIG, not --config/-c" >&2
+                echo "entrypoint: with SLS_ADMIN_KEY or SLS_LEGACY_*, select the config via SLS_CONFIG, not --config/-c" >&2
                 exit 78
                 ;;
             *)
@@ -54,29 +78,40 @@ if [ -n "${SLS_ADMIN_KEY:-}" ]; then
         umask 077
         su-exec sls:sls sls-srtla --config "$source_config" --print-config \
             > "$runtime_dir/config.original.toml" &&
-        awk '
-            /^\[/ { in_database = ($0 == "[database]") }
-            in_database && /^admin_key_file[[:space:]]*=/ { conflict = 1 }
-            { print }
-            $0 == "[database]" {
-                print "admin_key_file = \"/run/sls-srtla/admin_key\""
-                found++
+        awk -v admin="${SLS_ADMIN_KEY:+1}" -v aliases="$legacy_aliases" -v stats="$legacy_stats" '
+            /^\[/ { section = $0 }
+            admin && section == "[database]" && /^admin_key_file[[:space:]]*=/ { conflict = 1 }
+            aliases && section == "[compatibility]" && /^legacy_publisher_aliases[[:space:]]*=/ {
+                $0 = "legacy_publisher_aliases = " aliases
+                aliases_set++
             }
-            END { if (found != 1 || conflict) exit 1 }
+            stats && section == "[compatibility]" && /^legacy_stats_mode[[:space:]]*=/ {
+                $0 = "legacy_stats_mode = \"" stats "\""
+                stats_set++
+            }
+            { print }
+            admin && $0 == "[database]" {
+                print "admin_key_file = \"/run/sls-srtla/admin_key\""
+                admin_set++
+            }
+            END {
+                if (conflict || (admin && admin_set != 1) || (aliases && aliases_set != 1) ||
+                    (stats && stats_set != 1)) exit 1
+            }
         ' "$runtime_dir/config.original.toml" > "$runtime_dir/config.toml" &&
-        printf '%s\n' "$SLS_ADMIN_KEY" > "$runtime_dir/admin_key" &&
+        printf '%s\n' "${SLS_ADMIN_KEY:-}" > "$runtime_dir/admin_key" &&
         chmod 600 "$runtime_dir/config.toml" "$runtime_dir/admin_key" &&
         chown sls:sls "$runtime_dir/config.toml" "$runtime_dir/admin_key" &&
         su-exec sls:sls sls-srtla --config "$runtime_dir/config.toml" --print-config \
             > /dev/null
     ); then
         rm -f "$runtime_dir/config.original.toml" "$runtime_dir/config.toml"
-        echo "entrypoint: cannot apply SLS_ADMIN_KEY; use valid TOML without an existing database.admin_key_file" >&2
+        echo "entrypoint: cannot apply SLS_ADMIN_KEY or SLS_LEGACY_*; use valid TOML, with SLS_ADMIN_KEY without an existing database.admin_key_file" >&2
         exit 78
     fi
     rm -f "$runtime_dir/config.original.toml"
     export SLS_CONFIG="$runtime_dir/config.toml"
-    unset SLS_ADMIN_KEY
+    unset SLS_ADMIN_KEY SLS_LEGACY_PUBLISHER_ALIASES SLS_LEGACY_STATS_MODE
 fi
 
 exec su-exec sls:sls "$@"

@@ -34,7 +34,7 @@ Un contenedor Docker para ejecutar un servidor SRTLA con [sls-srtla](https://git
 
 ### Migración y compilación
 
-Detén el servidor anterior y respalda todo el directorio de datos antes de iniciar la nueva imagen. La base de datos de SLS se importa una sola vez. Consulta la [guía de migración](https://github.com/AlexanderWagnerDev/sls-srtla/blob/v0.1.5/docs/MIGRATION.md). La configuración es `conf/config.toml`. El Dockerfile clona la etiqueta de publicación fijada (`v0.1.5`); la compilación requiere Rust 1.95 o superior. Las validaciones y la publicación de imágenes son flujos de trabajo independientes.
+Detén el servidor anterior y respalda todo el directorio de datos antes de iniciar la nueva imagen. La base de datos de SLS se importa una sola vez. Consulta la [guía de migración](https://github.com/AlexanderWagnerDev/sls-srtla/blob/v0.1.5/docs/MIGRATION.md). La configuración es `conf/config.toml`; para usar una propia, móntala con `./config.toml:/etc/sls-srtla/config.toml:ro`. Para conservar las claves de publicación antiguas con barra (`live/stream1`), define `SLS_LEGACY_PUBLISHER_ALIASES=true` en `.env` antes del primer inicio. El Dockerfile clona la etiqueta de publicación fijada (`v0.1.5`); la compilación requiere Rust 1.95 o superior. Las validaciones y la publicación de imágenes son flujos de trabajo independientes.
 
 ## 🔌 Configuración de puertos
 
@@ -95,7 +95,7 @@ Un contenedor Docker para ejecutar un servidor SRTLA con [sls-srtla](https://git
 
 ### Migración y compilación
 
-Detén el servidor anterior y respalda todo el directorio de datos antes de iniciar la nueva imagen. La base de datos de SLS se importa una sola vez. Consulta la [guía de migración](https://github.com/AlexanderWagnerDev/sls-srtla/blob/v0.1.5/docs/MIGRATION.md). La configuración es `conf/config.toml`. El Dockerfile clona la etiqueta de publicación fijada (`v0.1.5`); la compilación requiere Rust 1.95 o superior. Las validaciones y la publicación de imágenes son flujos de trabajo independientes.
+Detén el servidor anterior y respalda todo el directorio de datos antes de iniciar la nueva imagen. La base de datos de SLS se importa una sola vez. Consulta la [guía de migración](https://github.com/AlexanderWagnerDev/sls-srtla/blob/v0.1.5/docs/MIGRATION.md). La configuración es `conf/config.toml`; para usar una propia, móntala con `./config.toml:/etc/sls-srtla/config.toml:ro`. Para conservar las claves de publicación antiguas con barra (`live/stream1`), define `SLS_LEGACY_PUBLISHER_ALIASES=true` en `.env` antes del primer inicio. El Dockerfile clona la etiqueta de publicación fijada (`v0.1.5`); la compilación requiere Rust 1.95 o superior. Las validaciones y la publicación de imágenes son flujos de trabajo independientes.
 
 ## 🔌 Configuración de puertos
 
