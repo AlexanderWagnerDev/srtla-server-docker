@@ -32,7 +32,7 @@ Start the server with `docker compose up -d`. The optional [management panel](ht
 - SRT Live Server adapter: `http://ip:8789/stats?key={statskey}&slsstats`, with publisher name `live`.
 - OpenIRL adapter: `http://ip:8789/stats?key={statskey}&openirlstats` (no publisher field).
 
-These are compatibility formats, not a claim of native NOALBS support. Keep stats URLs private. See the [API documentation](https://github.com/AlexanderWagnerDev/sls-srtla/blob/v0.1.3/docs/API.md) for all endpoints, per-player stats key rotation, per-stream takeover (`0` never, `1` same IP, `2` always), and enforced publisher passphrases (10–79 bytes).
+These are compatibility formats, not a claim of native NOALBS support. Keep stats URLs private. See the [API documentation](https://github.com/AlexanderWagnerDev/sls-srtla/blob/v0.1.5/docs/API.md) for all endpoints, per-player stats key rotation, per-stream takeover (`0` never, `1` same IP, `2` always), and enforced publisher passphrases (10–79 bytes).
 
 ### Admin API key
 
@@ -40,15 +40,17 @@ Set `SLS_ADMIN_KEY` (at least 24 characters) to choose the admin API key that is
 
 ### Migrating from the SLS image
 
-Stop the old server and back up the entire existing data directory (including `streams.key` and `streams.hashkey` if present). Mount it at `/var/lib/sls`. On the first start the SLS `streams.db` is backed up (`streams.db.bak-<timestamp>`) and imported once; player keys and API keys keep working, publisher ids that are not valid tokens get a new `live_…` key. See the [migration guide](https://github.com/AlexanderWagnerDev/sls-srtla/blob/v0.1.3/docs/MIGRATION.md).
+Stop the old server and back up the entire existing data directory (including `streams.key` and `streams.hashkey` if present). Mount it at `/var/lib/sls`. On the first start the SLS `streams.db` is backed up (`streams.db.bak-<timestamp>`) and imported once; player keys and API keys keep working, publisher ids that are not valid tokens get a new `live_…` key. See the [migration guide](https://github.com/AlexanderWagnerDev/sls-srtla/blob/v0.1.5/docs/MIGRATION.md).
 
 ### Configuration
 
 The default configuration is `/etc/sls-srtla/config.toml` (see [`conf/config.toml`](conf/config.toml)). Mount your own file there, or point `SLS_CONFIG` at it; `SLS_ADMIN_KEY` works with a custom file too. Log level: `RUST_LOG` (default `info`). If you change the internal HTTP listener, adjust `SLS_HEALTHCHECK_URL` (default `http://127.0.0.1:8080/readyz`) and port mappings. Old custom TOML files must remove `api.require_stats_key` and `limits.takeover`; unknown keys cause exit 78.
 
+Old SLS/OpenIRL senders and stats clients can keep their path-based ids: set `compatibility.legacy_publisher_aliases = true` to accept old publisher ids, and `compatibility.legacy_stats_mode` to `"legacy_sls_1_5"` or `"legacy_sls_1_0"` for the old `/stats/{id}` routes. Both are off by default and need a container restart. Set them **before** the first start with an SLS database, so the import stores the old ids as aliases; for a database that is already imported, add the aliases in the panel or through the API. The old stats routes need no key, so keep the port firewalled and prefer `/stats?key=...`.
+
 ### Building from source
 
-CI builds from the release tag pinned in the Dockerfile (currently `v0.1.3`) using a shallow `git clone`, without reusing the source checkout cache. For a fresh local build:
+CI builds from the release tag pinned in the Dockerfile (currently `v0.1.5`) using a shallow `git clone`, without reusing the source checkout cache. For a fresh local build:
 
 ```sh
 docker build --no-cache -t sls-srtla:local .
@@ -116,7 +118,7 @@ Starte den Server mit `docker compose up -d`. Das optionale [Verwaltungs-Panel](
 - SRT-Live-Server-Adapter: `http://ip:8789/stats?key={statskey}&slsstats`, mit Publisher-Name `live`.
 - OpenIRL-Adapter: `http://ip:8789/stats?key={statskey}&openirlstats` (kein Publisher-Feld).
 
-Dies sind Kompatibilitätsformate, keine Zusage nativer NOALBS-Unterstützung. Statistik-URLs vertraulich behandeln. Die [API-Dokumentation](https://github.com/AlexanderWagnerDev/sls-srtla/blob/v0.1.3/docs/API.md) beschreibt alle Endpunkte, die Rotation der Player-Stats-Keys, die Takeover-Policy pro Stream (`0` nie, `1` gleiche IP, `2` immer) und erzwungene Publisher-Passphrasen (10–79 Byte).
+Dies sind Kompatibilitätsformate, keine Zusage nativer NOALBS-Unterstützung. Statistik-URLs vertraulich behandeln. Die [API-Dokumentation](https://github.com/AlexanderWagnerDev/sls-srtla/blob/v0.1.5/docs/API.md) beschreibt alle Endpunkte, die Rotation der Player-Stats-Keys, die Takeover-Policy pro Stream (`0` nie, `1` gleiche IP, `2` immer) und erzwungene Publisher-Passphrasen (10–79 Byte).
 
 ### Admin-API-Key
 
@@ -124,15 +126,17 @@ Mit `SLS_ADMIN_KEY` (mindestens 24 Zeichen) legst du den Admin-API-Key fest, der
 
 ### Migration vom SLS-Image
 
-Den alten Server stoppen und das gesamte Datenverzeichnis sichern (einschließlich `streams.key` und `streams.hashkey`, falls vorhanden). Das bestehende Datenverzeichnis unter `/var/lib/sls` einhängen. Beim ersten Start wird die SLS-`streams.db` gesichert (`streams.db.bak-<timestamp>`) und einmalig importiert; Player-Keys und API-Keys funktionieren weiter, Publisher-IDs, die keine gültigen Tokens sind, bekommen einen neuen `live_…`-Key. Siehe [Migrationsanleitung](https://github.com/AlexanderWagnerDev/sls-srtla/blob/v0.1.3/docs/MIGRATION.md).
+Den alten Server stoppen und das gesamte Datenverzeichnis sichern (einschließlich `streams.key` und `streams.hashkey`, falls vorhanden). Das bestehende Datenverzeichnis unter `/var/lib/sls` einhängen. Beim ersten Start wird die SLS-`streams.db` gesichert (`streams.db.bak-<timestamp>`) und einmalig importiert; Player-Keys und API-Keys funktionieren weiter, Publisher-IDs, die keine gültigen Tokens sind, bekommen einen neuen `live_…`-Key. Siehe [Migrationsanleitung](https://github.com/AlexanderWagnerDev/sls-srtla/blob/v0.1.5/docs/MIGRATION.md).
 
 ### Konfiguration
 
 Die Standardkonfiguration ist `/etc/sls-srtla/config.toml` (siehe [`conf/config.toml`](conf/config.toml)). Eigene Datei dort einhängen oder `SLS_CONFIG` darauf zeigen lassen; `SLS_ADMIN_KEY` funktioniert auch mit einer eigenen Datei. Log-Level: `RUST_LOG` (Standard `info`). Bei geändertem internem HTTP-Listener auch `SLS_HEALTHCHECK_URL` (Standard `http://127.0.0.1:8080/readyz`) und Port-Zuordnungen anpassen. Aus älteren eigenen TOML-Dateien müssen `api.require_stats_key` und `limits.takeover` entfernt werden; unbekannte Optionen führen zu Exit-Code 78.
 
+Alte SLS-/OpenIRL-Sender und Statistik-Clients können ihre pfadbasierten IDs behalten: `compatibility.legacy_publisher_aliases = true` akzeptiert alte Publisher-IDs, `compatibility.legacy_stats_mode` mit `"legacy_sls_1_5"` oder `"legacy_sls_1_0"` aktiviert die alten Routen `/stats/{id}`. Beides ist standardmäßig aus und braucht einen Neustart des Containers. **Vor** dem ersten Start mit einer SLS-Datenbank setzen, damit der Import die alten IDs als Aliase speichert; bei einer bereits importierten Datenbank die Aliase im Panel oder über die API anlegen. Die alten Statistik-Routen brauchen keinen Key: Port per Firewall schützen und `/stats?key=...` bevorzugen.
+
 ### Aus dem Quellcode bauen
 
-Die CI baut per flachem `git clone` aus dem im Dockerfile festgelegten Release-Tag (aktuell `v0.1.3`), ohne Wiederverwendung des Checkout-Caches. Für einen frischen lokalen Build:
+Die CI baut per flachem `git clone` aus dem im Dockerfile festgelegten Release-Tag (aktuell `v0.1.5`), ohne Wiederverwendung des Checkout-Caches. Für einen frischen lokalen Build:
 
 ```sh
 docker build --no-cache -t sls-srtla:local .
