@@ -158,13 +158,12 @@ bitrate_action = "warn"
 # Publisher takeover is configured per stream through /api/v1/streams.
 # 0 = never, 1 = same source IP (default), 2 = always.
 
-# Legacy compatibility options. Both are disabled by default; changing either
-# may require a container/server restart. Requires SLS-SRTLA 0.1.5 or newer.
-[compatibility]
-# Accept stored legacy path-based publisher aliases for their canonical stream.
-legacy_publisher_aliases = false
+# Future options; the pinned SLS-SRTLA release does not support them yet.
+# Disabled by default. Changing either may require a container/server restart.
+# [compatibility]
+# legacy_publisher_aliases = false
 # Optional unauthenticated legacy stats routes: "disabled" (default), "openirl_1_5"
 # (GET /stats/{player_id}) or "openirl_1_0" (GET /stats/{publisher_id}). These
 # expose stream statistics without a key; keep the port firewalled and prefer
 # the modern /stats?key=... routes.
-legacy_stats_mode = "disabled"
+# legacy_stats_mode = "disabled"
