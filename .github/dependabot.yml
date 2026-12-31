@@ -1,0 +1,8 @@
+# Version updates are handled by Renovate; Dependabot runs security updates only.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /.github/markdown-tools
+    schedule:
+      interval: daily
+    open-pull-requests-limit: 0
