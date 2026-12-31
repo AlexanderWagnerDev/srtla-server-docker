@@ -52,9 +52,9 @@ latency_ms = 2000
 min_latency_ms = 120
 max_latency_ms = 10000
 
-# Concurrent player limits.
-max_players_per_stream = 256
-max_players_total = 16384
+# Concurrent player limits. 0 means no limit.
+max_players_per_stream = 0
+max_players_total = 0
 
 # Disconnect persistently slow players based on their send-drop ratio.
 slow_player_drop_ratio = 5.0
