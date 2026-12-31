@@ -46,7 +46,7 @@ the server; for an existing database, use an existing valid API key.
 - OpenIRL adapter: `http://ip:8789/stats?key={statskey}&openirlstats` (no publisher field).
 
 These are compatibility formats, not a claim of native NOALBS support. Keep stats URLs private. See
-the [API documentation](https://github.com/AlexanderWagnerDev/sls-srtla/blob/v0.1.5/docs/API.md) for
+the [API documentation](https://github.com/AlexanderWagnerDev/sls-srtla/blob/v0.2.0/docs/API.md) for
 all endpoints, per-player stats key rotation, per-stream takeover (`0` never, `1` same IP, `2`
 always), and enforced publisher passphrases (10–79 bytes).
 
@@ -67,7 +67,7 @@ Stop the old server and back up the entire existing data directory (including `s
 `streams.hashkey` if present). Mount it at `/var/lib/sls`. On the first start the SLS `streams.db`
 is backed up (`streams.db.bak-<timestamp>`) and imported once; player keys and API keys keep
 working, publisher ids that are not valid tokens get a new `live_…` key. See the
-[migration guide](https://github.com/AlexanderWagnerDev/sls-srtla/blob/v0.1.5/docs/MIGRATION.md).
+[migration guide](https://github.com/AlexanderWagnerDev/sls-srtla/blob/v0.2.0/docs/MIGRATION.md).
 
 ### Configuration
 
@@ -213,7 +213,7 @@ vorhandenen API-Key verwenden.
 
 Dies sind Kompatibilitätsformate, keine Zusage nativer NOALBS-Unterstützung. Statistik-URLs
 vertraulich behandeln. Die
-[API-Dokumentation](https://github.com/AlexanderWagnerDev/sls-srtla/blob/v0.1.5/docs/API.md)
+[API-Dokumentation](https://github.com/AlexanderWagnerDev/sls-srtla/blob/v0.2.0/docs/API.md)
 beschreibt alle Endpunkte, die Rotation der Player-Stats-Keys, die Takeover-Policy pro Stream (`0`
 nie, `1` gleiche IP, `2` immer) und erzwungene Publisher-Passphrasen (10–79 Byte).
 
@@ -236,7 +236,7 @@ Den alten Server stoppen und das gesamte Datenverzeichnis sichern (einschließli
 Beim ersten Start wird die SLS-`streams.db` gesichert (`streams.db.bak-<timestamp>`) und einmalig
 importiert; Player-Keys und API-Keys funktionieren weiter, Publisher-IDs, die keine gültigen Tokens
 sind, bekommen einen neuen `live_…`-Key. Siehe
-[Migrationsanleitung](https://github.com/AlexanderWagnerDev/sls-srtla/blob/v0.1.5/docs/MIGRATION.md).
+[Migrationsanleitung](https://github.com/AlexanderWagnerDev/sls-srtla/blob/v0.2.0/docs/MIGRATION.md).
 
 #### Konfiguration
 
@@ -334,3 +334,13 @@ Dieses Projekt basiert auf folgenden Open-Source-Komponenten:
 
 Details siehe LICENSE-Datei. Die Lizenzen der enthaltenen Komponenten liegen im Image unter
 `/usr/local/share/licenses/`.
+
+## High-capacity defaults (sls-srtla v0.2.0)
+
+The bundled config allows up to 16,384 publishers and simultaneous sessions per player key,
+32,768 SRTLA groups (16,384 per source), 65,536 HTTP connections and 100,000 API and stats
+requests per minute per source IP. Total and per-stream player limits remain disabled.
+These are configuration ceilings, not guaranteed capacity; file descriptors, RAM, CPU and
+network bandwidth still constrain deployments. Custom mounted configuration files must be
+updated separately. Read-only API keys and webhook publisher keys remain masked; write/admin
+API keys see full keys. Webhook consumers should identify streams by `stream_id`.
