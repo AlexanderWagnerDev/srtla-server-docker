@@ -1,0 +1,224 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": [
+    "config:recommended",
+    "helpers:pinGitHubActionDigests"
+  ],
+  "ignorePresets": [
+    "group:monorepos",
+    "group:recommended"
+  ],
+  "dependencyDashboard": {
+    "enabled": true
+  },
+  "dependencyDashboardApproval": false,
+  "vulnerabilityAlerts": {
+    "enabled": true,
+    "vulnerabilityFixStrategy": "lowest"
+  },
+  "osvVulnerabilityAlerts": true,
+  "minimumReleaseAge": "3 days",
+  "minimumReleaseAgeBehaviour": "timestamp-required",
+  "internalChecksFilter": "strict",
+  "internalChecksAsSuccess": false,
+  "ignoreTests": false,
+  "separateMinorPatch": true,
+  "automerge": false,
+  "automergeType": "pr",
+  "platformAutomerge": false,
+  "prCreation": "immediate",
+  "prHourlyLimit": 0,
+  "lockFileMaintenance": {
+    "enabled": true,
+    "minimumReleaseAge": null,
+    "automerge": false
+  },
+  "baseBranchPatterns": [
+    "$default",
+    "beta",
+    "next",
+    "own",
+    "/^release\\//",
+    "/^maintenance\\//",
+    "/^stable\\//",
+    "/^feature\\//"
+  ],
+  "packageRules": [
+    {
+      "description": "Major updates: 7-day cooldown, never automerge",
+      "matchUpdateTypes": [
+        "major"
+      ],
+      "minimumReleaseAge": "7 days",
+      "automerge": false
+    },
+    {
+      "description": "Digest updates: manual; raise them even without a release timestamp (no automerge either way)",
+      "matchUpdateTypes": [
+        "digest",
+        "pinDigest"
+      ],
+      "minimumReleaseAgeBehaviour": "timestamp-optional",
+      "automerge": false
+    },
+    {
+      "description": "Initial pinning: manual review",
+      "matchUpdateTypes": [
+        "pin"
+      ],
+      "automerge": false
+    },
+    {
+      "description": "Pre-1.0 packages: no automerge, breaking changes are possible in minor and patch",
+      "matchUpdateTypes": [
+        "minor",
+        "patch"
+      ],
+      "matchCurrentVersion": "/^[\\^~=<>v ]*0\\./",
+      "automerge": false
+    },
+    {
+      "description": "Prerelease versions: no automerge",
+      "matchCurrentVersion": "/(^|[-.+])(alpha|beta|rc|pre|preview|dev|snapshot|nightly)\\d*([-.+]|$)/",
+      "automerge": false
+    },
+    {
+      "description": "Track published sls-srtla release tags",
+      "matchDatasources": [
+        "github-releases"
+      ],
+      "matchPackageNames": [
+        "AlexanderWagnerDev/sls-srtla"
+      ],
+      "allowedVersions": "/^v\\d+\\.\\d+\\.\\d+$/"
+    },
+    {
+      "description": "Track OpenIRL SRT revisions rather than plain SRT tags (next only)",
+      "matchBaseBranches": [
+        "next"
+      ],
+      "matchDatasources": [
+        "github-tags"
+      ],
+      "matchPackageNames": [
+        "OpenIRL/srt"
+      ],
+      "versioning": "regex:^v?(?<major>\\d+)\\.(?<minor>\\d+)\\.(?<patch>\\d+)\\+openirl\\.(?<build>\\d+)$"
+    },
+    {
+      "description": "Branch beta follows the beta channel of slspanel and srtla-server",
+      "matchBaseBranches": [
+        "beta"
+      ],
+      "matchDatasources": [
+        "docker"
+      ],
+      "matchPackageNames": [
+        "alexanderwagnerdev/slspanel",
+        "alexanderwagnerdev/srtla-server"
+      ],
+      "allowedVersions": "/^beta$/"
+    },
+    {
+      "description": "Branch next follows the next channel of srtla-server and the latest slspanel",
+      "matchBaseBranches": [
+        "next"
+      ],
+      "matchDatasources": [
+        "docker"
+      ],
+      "matchPackageNames": [
+        "alexanderwagnerdev/srtla-server"
+      ],
+      "allowedVersions": "/^next$/"
+    },
+    {
+      "description": "Branch next follows the next channel of srtla-server and the latest slspanel",
+      "matchBaseBranches": [
+        "next"
+      ],
+      "matchDatasources": [
+        "docker"
+      ],
+      "matchPackageNames": [
+        "alexanderwagnerdev/slspanel"
+      ],
+      "allowedVersions": "/^latest$/"
+    },
+    {
+      "description": "Branch own follows the own channel of slspanel and srtla-server",
+      "matchBaseBranches": [
+        "own"
+      ],
+      "matchDatasources": [
+        "docker"
+      ],
+      "matchPackageNames": [
+        "alexanderwagnerdev/slspanel",
+        "alexanderwagnerdev/srtla-server"
+      ],
+      "allowedVersions": "/^own$/"
+    },
+    {
+      "description": "Own and OpenRTMP packages: no cooldown, raise PRs on every base branch as soon as a release exists",
+      "matchPackageNames": [
+        "AlexanderWagnerDev/**",
+        "OpenRTMP/**",
+        "ghcr.io/alexanderwagnerdev/**",
+        "ghcr.io/openrtmp/**",
+        "registry.irl4-gwlxm.de:5000/**"
+      ],
+      "minimumReleaseAge": "0 days",
+      "minimumReleaseAgeBehaviour": "timestamp-optional",
+      "prCreation": "immediate"
+    },
+    {
+      "description": "Keep the rumdl installer action and native binary version together",
+      "matchPackageNames": [
+        "rvben/rumdl"
+      ],
+      "groupName": "rumdl",
+      "automerge": false
+    }
+  ],
+  "customManagers": [
+    {
+      "customType": "regex",
+      "description": "sls-srtla cloned at a pinned GitHub release tag",
+      "managerFilePatterns": [
+        "/(^|/)Dockerfile[^/]*$/"
+      ],
+      "matchStrings": [
+        "git clone (?:-b|--depth 1 --branch) (?<currentValue>[^\\s\"]+) https://github\\.com/(?<depName>AlexanderWagnerDev/sls-srtla)\\.git"
+      ],
+      "datasourceTemplate": "github-releases",
+      "versioningTemplate": "semver-coerced"
+    },
+    {
+      "customType": "regex",
+      "description": "Legacy source tags used by the next branch",
+      "managerFilePatterns": [
+        "/(^|/)Dockerfile[^/]*$/"
+      ],
+      "matchStrings": [
+        "git clone (?:-b|--depth 1 --branch) (?<currentValue>[^\\s\"]+) https://github\\.com/(?<depName>yhirose/cpp-httplib|OpenIRL/(?:srt|srt-live-server))\\.git"
+      ],
+      "datasourceTemplate": "github-tags",
+      "versioningTemplate": "semver-coerced"
+    },
+    {
+      "customType": "regex",
+      "description": "Pinned rumdl binary version in the selected branch",
+      "managerFilePatterns": [
+        "/^\\.github\\/markdown-tools\\/rumdl-version\\.txt$/"
+      ],
+      "matchStrings": [
+        "(?<currentValue>\\d+\\.\\d+\\.\\d+)"
+      ],
+      "datasourceTemplate": "github-releases",
+      "depNameTemplate": "rvben/rumdl",
+      "extractVersionTemplate": "^v(?<version>.+)$",
+      "versioningTemplate": "semver"
+    }
+  ]
+}

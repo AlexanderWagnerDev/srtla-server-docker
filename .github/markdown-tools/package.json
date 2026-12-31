@@ -1,0 +1,9 @@
+{
+  "name": "markdown-format-tools",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Pinned tools for the repository Markdown formatting workflow.",
+  "devDependencies": {
+    "prettier": "3.10.3"
+  }
+}
