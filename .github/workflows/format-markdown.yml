@@ -29,15 +29,30 @@ jobs:
           fetch-depth: 0
           token: ${{ secrets.GITHUB_TOKEN }}
 
+      - name: Check for tracked Markdown files
+        id: markdown-files
+        shell: bash
+        run: |
+          files="$(git ls-files -- ':(glob)**/*.md' ':(exclude,glob)**/node_modules/**' ':(exclude,glob)**/vendor/**' ':(exclude,glob)**/third_party/**' ':(exclude,glob)**/third-party/**' ':(exclude,glob)**/.bug-hunter/**' ':(exclude,glob)**/.cloudflare-security-audit/**')"
+          if [[ -z "$files" ]]; then
+            echo "No tracked Markdown files to format."
+            echo "found=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "found=true" >> "$GITHUB_OUTPUT"
+          fi
+
       - name: Set up Node.js
+        if: steps.markdown-files.outputs.found == 'true'
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: "26"
 
       - name: Install pinned Prettier
+        if: steps.markdown-files.outputs.found == 'true'
         run: npm ci --prefix .github/markdown-tools --ignore-scripts --no-audit --no-fund
 
       - name: Run Prettier on all Markdown files
+        if: steps.markdown-files.outputs.found == 'true'
         run: |
           .github/markdown-tools/node_modules/.bin/prettier \
             --write \
@@ -56,6 +71,7 @@ jobs:
             "!**/.cloudflare-security-audit/**"
 
       - name: Read pinned rumdl version from the selected branch
+        if: steps.markdown-files.outputs.found == 'true'
         id: rumdl-version
         run: |
           version="$(cat .github/markdown-tools/rumdl-version.txt)"
@@ -66,12 +82,14 @@ jobs:
           echo "version=$version" >> "$GITHUB_OUTPUT"
 
       - name: Install rumdl
+        if: steps.markdown-files.outputs.found == 'true'
         uses: rvben/rumdl@ec57b427c50a43b08ecc898a5e269c0cbb991acf # v0.4.5
         with:
           version: ${{ steps.rumdl-version.outputs.version }}
           install-only: "true"
 
       - name: Run rumdl and auto-fix
+        if: steps.markdown-files.outputs.found == 'true'
         run: |
           status=0
           rumdl check --fix --deny-config-warnings --config .rumdl.toml . || status=$?
@@ -82,6 +100,7 @@ jobs:
           fi
 
       - name: Commit formatted files
+        if: steps.markdown-files.outputs.found == 'true'
         env:
           TARGET_BRANCH: ${{ matrix.branch }}
         run: |
