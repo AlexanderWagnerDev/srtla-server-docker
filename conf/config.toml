@@ -1,6 +1,6 @@
 
 # sls-srtla configuration for the srtla-server container.
-# Reference: https://github.com/AlexanderWagnerDev/sls-srtla/blob/v0.1.5/docs/CONFIGURATION.md
+# Reference: https://github.com/AlexanderWagnerDev/sls-srtla/blob/v0.2.0/docs/CONFIGURATION.md
 # Unknown keys are rejected at startup. Durations: "500ms", "10s", "2m".
 # Logging is controlled with the RUST_LOG environment variable (default: info).
 #
@@ -13,7 +13,7 @@ listen = "0.0.0.0:4001"
 
 # Pending connection queue and concurrent publisher limit per ingest gate.
 backlog = 4096
-max_streams = 4096
+max_streams = 16384
 
 # Minimum negotiated receiver latency; the sender can request more.
 # SRT latency and packet reordering tolerance.
@@ -42,6 +42,7 @@ peer_idle_timeout_ms = 15000
 allow_unencrypted = true
 
 [egress]
+max_sessions_per_player_key = 16384
 # SRT players.
 listen = "0.0.0.0:4000"
 
@@ -73,33 +74,37 @@ internal_port = 0
 log_links = false
 
 [srtla.receiver]
+max_groups_per_source = 16384
 # Maximum concurrent groups and network links per group.
-max_links_per_group = 64
-max_groups = 16384
+max_links_per_group = 128
+max_groups = 32768
 
 # Expiration timeouts for inactive links and pending registrations.
 link_timeout = "15s"
 group_timeout = "10s"
 
 # Registration rate limiting per source IP.
-reg_burst = 128
-reg_per_sec = 64
+reg_burst = 4096
+reg_per_sec = 2048
 max_rate_sources = 65536
 
 # Adaptive ACK throttling for links with excessive reordering or duplication.
 ack_throttle = true
 
 [api]
+request_timeout = "120s"
+idle_timeout = "60s"
+max_connections = 65536
 # HTTP API, /stats, /healthz, /readyz and /metrics.
 listen = "0.0.0.0:8080"
 
 # Requests per minute per source IP.
 # 0 disables the respective rate limit.
-rate_limit = 12000
-rate_limit_stats = 30000
+rate_limit = 100000
+rate_limit_stats = 100000
 
 # Maximum HTTP request body size in bytes.
-max_body_bytes = 65536
+max_body_bytes = 1048576
 
 # Stats always require a valid key (stream or player stats key).
 # Also accept player keys for compatibility. Disable if viewers must not
@@ -128,7 +133,19 @@ idle_streams_timeout = "60s"
 shutdown_grace = "10s"
 
 # Maximum number of queued webhook events.
-webhook_queue = 50000
+webhook_queue = 100000
+
+# Separate wrong-key abuse from valid clients behind shared NAT.
+[auth]
+ban_after_wrong_keys = 1000
+ban_window = "10m"
+ban_duration = "60s"
+# Valid keys of any length continue working during a ban.
+long_key_length = 0
+
+[privacy]
+keys = "masked"
+ip_addresses = "full"
 
 [database]
 # Same path as SLS: an existing SLS streams.db in the volume is imported once.

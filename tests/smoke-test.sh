@@ -19,7 +19,14 @@ cleanup() {
 }
 trap cleanup EXIT
 
-docker run --rm "$image" --print-config >/dev/null
+docker run --rm "$image" --print-config > "$config"
+# Verify the resolved configuration, not just the TOML syntax.
+for setting in 'max_streams = 16384' 'max_sessions_per_player_key = 16384' \
+    'max_groups_per_source = 16384' 'max_connections = 65536' \
+    'rate_limit = 100000' 'rate_limit_stats = 100000' \
+    'ban_after_wrong_keys = 1000' 'long_key_length = 0' 'keys = "masked"'; do
+    grep -Fxq "$setting" "$config"
+done
 revision=$(docker run --rm --entrypoint cat "$image" /usr/local/share/licenses/sls-srtla/REVISION)
 [[ "$revision" =~ ^[0-9a-f]{40}$ ]]
 echo "Testing upstream revision $revision"
