@@ -1,0 +1,96 @@
+name: Format Markdown Files
+
+on:
+  schedule:
+    - cron: "14 1 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  format-markdown:
+    strategy:
+      fail-fast: false
+      max-parallel: 1
+      matrix:
+        branch: ${{ github.event_name == 'schedule' && fromJSON('["beta","main","next","own"]') || fromJSON(format('[{0}]', toJSON(github.ref_name))) }}
+    name: Format Markdown (${{ matrix.branch }})
+    runs-on: ubuntu-latest
+    concurrency:
+      group: format-markdown-${{ matrix.branch }}
+      cancel-in-progress: false
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ matrix.branch }}
+          fetch-depth: 0
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Set up Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "26"
+
+      - name: Install pinned Prettier
+        run: npm ci --prefix .github/markdown-tools --ignore-scripts --no-audit --no-fund
+
+      - name: Run Prettier on all Markdown files
+        run: |
+          .github/markdown-tools/node_modules/.bin/prettier \
+            --write \
+            --no-error-on-unmatched-pattern \
+            --parser markdown \
+            --prose-wrap always \
+            --print-width 100 \
+            --tab-width 2 \
+            --end-of-line lf \
+            "**/*.md" \
+            "!**/node_modules/**" \
+            "!**/vendor/**" \
+            "!**/third_party/**" \
+            "!**/third-party/**" \
+            "!**/.bug-hunter/**" \
+            "!**/.cloudflare-security-audit/**"
+
+      - name: Read pinned rumdl version from the selected branch
+        id: rumdl-version
+        run: |
+          version="$(cat .github/markdown-tools/rumdl-version.txt)"
+          if [[ ! "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::Invalid pinned rumdl version"
+            exit 1
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+      - name: Install rumdl
+        uses: rvben/rumdl@ec57b427c50a43b08ecc898a5e269c0cbb991acf # v0.4.5
+        with:
+          version: ${{ steps.rumdl-version.outputs.version }}
+          install-only: "true"
+
+      - name: Run rumdl and auto-fix
+        run: |
+          status=0
+          rumdl check --fix --deny-config-warnings --config .rumdl.toml . || status=$?
+          if [ "$status" -eq 1 ]; then
+            echo "::notice::Some Markdown lint findings require manual fixes."
+          elif [ "$status" -ne 0 ]; then
+            exit "$status"
+          fi
+
+      - name: Commit formatted files
+        env:
+          TARGET_BRANCH: ${{ matrix.branch }}
+        run: |
+          git config --global user.name "github-actions[bot]"
+          git config --global user.email "github-actions[bot]@users.noreply.github.com"
+          git ls-files -z --modified -- '*.md' | git update-index --add --remove -z --stdin
+          if git diff --cached --quiet; then
+            echo "No changes to commit – skipping."
+          else
+            git commit -m "style(markdown): auto-format Markdown files [skip ci]"
+            git push origin "HEAD:refs/heads/${TARGET_BRANCH}"
+          fi
