@@ -335,10 +335,10 @@ Details siehe LICENSE-Datei. Die Lizenzen der enthaltenen Komponenten liegen im 
 
 ## High-capacity defaults (sls-srtla v0.2.0)
 
-The bundled config allows up to 16,384 publishers and simultaneous sessions per player key,
-32,768 SRTLA groups (16,384 per source), 65,536 HTTP connections and 100,000 API and stats
-requests per minute per source IP. Total and per-stream player limits remain disabled.
-These are configuration ceilings, not guaranteed capacity; file descriptors, RAM, CPU and
-network bandwidth still constrain deployments. Custom mounted configuration files must be
-updated separately. Read-only API keys and webhook publisher keys remain masked; write/admin
-API keys see full keys. Webhook consumers should identify streams by `stream_id`.
+The bundled config allows up to 16,384 publishers and simultaneous sessions per player key, 32,768
+SRTLA groups (16,384 per source), 65,536 HTTP connections and 100,000 API and stats requests per
+minute per source IP. Total and per-stream player limits remain disabled. These are configuration
+ceilings, not guaranteed capacity; file descriptors, RAM, CPU and network bandwidth still constrain
+deployments. Custom mounted configuration files must be updated separately. Read-only API keys and
+webhook publisher keys remain masked; write/admin API keys see full keys. Webhook consumers should
+identify streams by `stream_id`.
